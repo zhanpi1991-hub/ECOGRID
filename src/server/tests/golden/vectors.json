@@ -1,0 +1,3178 @@
+{
+ "format": 1,
+ "note": "Fixed, reviewed fixtures. Do not regenerate from the implementation under test. See README.md.",
+ "vectors": [
+  {
+   "id": "micro-hand-computed-v2",
+   "description": "Three placements whose every resource value was derived by hand (see README).",
+   "covers": [
+    "production",
+    "consumption (upkeep)",
+    "preferred-terrain bonus",
+    "pollination links",
+    "phase 1 evaluation"
+   ],
+   "version": 2,
+   "oracle": "hand-computed, cross-checked against baseline engine",
+   "challenge": {
+    "version": 2,
+    "dayId": "2030-01-01",
+    "terrain": {
+     "0,-2": "MEADOW",
+     "1,-2": "MEADOW",
+     "2,-2": "MEADOW",
+     "-1,-1": "MEADOW",
+     "0,-1": "MEADOW",
+     "1,-1": "MEADOW",
+     "2,-1": "MEADOW",
+     "-2,0": "MEADOW",
+     "-1,0": "MEADOW",
+     "0,0": "MEADOW",
+     "1,0": "MEADOW",
+     "2,0": "MEADOW",
+     "-2,1": "MEADOW",
+     "-1,1": "MEADOW",
+     "0,1": "MEADOW",
+     "1,1": "MEADOW",
+     "-2,2": "MEADOW",
+     "-1,2": "MEADOW",
+     "0,2": "MEADOW"
+    },
+    "start": {
+     "water": 6,
+     "nutrients": 6,
+     "energy": 6
+    },
+    "events": [
+     "BLOOM_SURGE",
+     "DROUGHT",
+     "FROST"
+    ],
+    "drafts": [
+     [
+      "silvergrass",
+      "sunberry",
+      "moonflower"
+     ],
+     [
+      "moonflower",
+      "oak",
+      "glowcap"
+     ],
+     [
+      "glowwing",
+      "mossrabbit",
+      "ferndeer"
+     ],
+     [
+      "emberfox",
+      "moonowl",
+      "glowwing"
+     ],
+     [
+      "sunberry",
+      "moonflower",
+      "silvergrass"
+     ],
+     [
+      "oak",
+      "glowcap",
+      "rootkeeper"
+     ],
+     [
+      "mossrabbit",
+      "ferndeer",
+      "dewbee"
+     ],
+     [
+      "emberfox",
+      "moonowl",
+      "glowwing"
+     ]
+    ],
+    "objectives": []
+   },
+   "moves": [
+    {
+     "species": "silvergrass",
+     "cell": "0,0"
+    },
+    {
+     "species": "moonflower",
+     "cell": "1,0"
+    },
+    {
+     "species": "glowwing",
+     "cell": "1,-1"
+    }
+   ],
+   "expect": {
+    "status": "playing",
+    "turn": 3,
+    "finalResources": [
+     9,
+     3,
+     11
+    ],
+    "cellCount": 3,
+    "checkpoints": [
+     {
+      "turn": 1,
+      "resourcesAfterGrowth": [
+       8,
+       5,
+       6
+      ],
+      "resourcesAfterPhaseCheck": [
+       8,
+       5,
+       6
+      ]
+     },
+     {
+      "turn": 2,
+      "resourcesAfterGrowth": [
+       8,
+       4,
+       8
+      ],
+      "resourcesAfterPhaseCheck": [
+       8,
+       4,
+       8
+      ]
+     },
+     {
+      "turn": 3,
+      "resourcesAfterGrowth": [
+       9,
+       3,
+       11
+      ],
+      "resourcesAfterPhaseCheck": [
+       9,
+       3,
+       11
+      ]
+     }
+    ],
+    "phases": [
+     {
+      "phase": "BLOOM",
+      "event": "BLOOM_SURGE",
+      "survived": true,
+      "healthTotal": 90,
+      "components": [
+       10,
+       20,
+       20,
+       20,
+       20
+      ],
+      "living": 3,
+      "links": 2,
+      "species": 3,
+      "hit": [
+       0,
+       0,
+       0
+      ],
+      "mitigation": 1,
+      "resourcesAfter": [
+       9,
+       3,
+       11
+      ]
+     }
+    ],
+    "stateHash": "354f6d1a0550f06a"
+   }
+  },
+  {
+   "id": "oak-pair-v1",
+   "description": "Two adjacent Ancient Oaks under legacy rules: they feed each other (+1 Energy each, once mature).",
+   "covers": [
+    "Ancient Oak same-species interaction",
+    "oak maturity",
+    "oak habitat bonus",
+    "phase 1 and 2 transitions",
+    "drought stress"
+   ],
+   "version": 1,
+   "oracle": "baseline commit c202929 engine",
+   "challenge": {
+    "version": 1,
+    "dayId": "2030-01-01",
+    "terrain": {
+     "0,-2": "MEADOW",
+     "1,-2": "MEADOW",
+     "2,-2": "MEADOW",
+     "-1,-1": "MEADOW",
+     "0,-1": "MEADOW",
+     "1,-1": "MEADOW",
+     "2,-1": "MEADOW",
+     "-2,0": "MEADOW",
+     "-1,0": "MEADOW",
+     "0,0": "FOREST",
+     "1,0": "FOREST",
+     "2,0": "MEADOW",
+     "-2,1": "MEADOW",
+     "-1,1": "MEADOW",
+     "0,1": "MEADOW",
+     "1,1": "MEADOW",
+     "-2,2": "MEADOW",
+     "-1,2": "MEADOW",
+     "0,2": "MEADOW"
+    },
+    "start": {
+     "water": 9,
+     "nutrients": 9,
+     "energy": 6
+    },
+    "events": [
+     "BLOOM_SURGE",
+     "DROUGHT",
+     "FROST"
+    ],
+    "drafts": [
+     [
+      "oak",
+      "sunberry",
+      "moonflower"
+     ],
+     [
+      "oak",
+      "glowcap",
+      "rootkeeper"
+     ],
+     [
+      "silvergrass",
+      "mossrabbit",
+      "ferndeer"
+     ],
+     [
+      "sunberry",
+      "emberfox",
+      "moonowl"
+     ],
+     [
+      "moonflower",
+      "sunberry",
+      "silvergrass"
+     ],
+     [
+      "glowwing",
+      "oak",
+      "glowcap"
+     ],
+     [
+      "mossrabbit",
+      "ferndeer",
+      "dewbee"
+     ],
+     [
+      "emberfox",
+      "moonowl",
+      "glowwing"
+     ]
+    ],
+    "objectives": []
+   },
+   "moves": [
+    {
+     "species": "oak",
+     "cell": "0,0"
+    },
+    {
+     "species": "oak",
+     "cell": "1,0"
+    },
+    {
+     "species": "silvergrass",
+     "cell": "-2,2"
+    },
+    {
+     "species": "sunberry",
+     "cell": "-2,1"
+    },
+    {
+     "species": "moonflower",
+     "cell": "-1,2"
+    },
+    {
+     "species": "glowwing",
+     "cell": "-1,1"
+    }
+   ],
+   "expect": {
+    "status": "playing",
+    "turn": 6,
+    "finalResources": [
+     6,
+     12,
+     12
+    ],
+    "cellCount": 6,
+    "checkpoints": [
+     {
+      "turn": 1,
+      "resourcesAfterGrowth": [
+       7,
+       7,
+       5
+      ],
+      "resourcesAfterPhaseCheck": [
+       7,
+       7,
+       5
+      ]
+     },
+     {
+      "turn": 2,
+      "resourcesAfterGrowth": [
+       6,
+       7,
+       5
+      ],
+      "resourcesAfterPhaseCheck": [
+       6,
+       7,
+       5
+      ]
+     },
+     {
+      "turn": 3,
+      "resourcesAfterGrowth": [
+       10,
+       10,
+       7
+      ],
+      "resourcesAfterPhaseCheck": [
+       10,
+       10,
+       7
+      ]
+     },
+     {
+      "turn": 4,
+      "resourcesAfterGrowth": [
+       11,
+       12,
+       12
+      ],
+      "resourcesAfterPhaseCheck": [
+       11,
+       12,
+       12
+      ]
+     },
+     {
+      "turn": 5,
+      "resourcesAfterGrowth": [
+       10,
+       12,
+       12
+      ],
+      "resourcesAfterPhaseCheck": [
+       10,
+       12,
+       12
+      ]
+     },
+     {
+      "turn": 6,
+      "resourcesAfterGrowth": [
+       9,
+       12,
+       12
+      ],
+      "resourcesAfterPhaseCheck": [
+       6,
+       12,
+       12
+      ]
+     }
+    ],
+    "phases": [
+     {
+      "phase": "BLOOM",
+      "event": "BLOOM_SURGE",
+      "survived": true,
+      "healthTotal": 93,
+      "components": [
+       20,
+       20,
+       20,
+       20,
+       13
+      ],
+      "living": 3,
+      "links": 2,
+      "species": 2,
+      "hit": [
+       0,
+       0,
+       0
+      ],
+      "mitigation": 1,
+      "resourcesAfter": [
+       10,
+       10,
+       7
+      ]
+     },
+     {
+      "phase": "WITHERING",
+      "event": "DROUGHT",
+      "survived": true,
+      "healthTotal": 90,
+      "components": [
+       20,
+       20,
+       20,
+       10,
+       20
+      ],
+      "living": 6,
+      "links": 5,
+      "species": 5,
+      "hit": [
+       -3,
+       0,
+       0
+      ],
+      "mitigation": 1,
+      "resourcesAfter": [
+       6,
+       12,
+       12
+      ]
+     }
+    ],
+    "stateHash": "eaead609ad593667"
+   }
+  },
+  {
+   "id": "oak-pair-v2",
+   "description": "The same board and moves under v2: Oaks do NOT feed each other.",
+   "covers": [
+    "Ancient Oak same-species interaction",
+    "oak maturity",
+    "oak habitat bonus",
+    "phase 1 and 2 transitions",
+    "drought stress"
+   ],
+   "version": 2,
+   "oracle": "current engine; difference vs v1 hand-derived",
+   "challenge": {
+    "version": 2,
+    "dayId": "2030-01-01",
+    "terrain": {
+     "0,-2": "MEADOW",
+     "1,-2": "MEADOW",
+     "2,-2": "MEADOW",
+     "-1,-1": "MEADOW",
+     "0,-1": "MEADOW",
+     "1,-1": "MEADOW",
+     "2,-1": "MEADOW",
+     "-2,0": "MEADOW",
+     "-1,0": "MEADOW",
+     "0,0": "FOREST",
+     "1,0": "FOREST",
+     "2,0": "MEADOW",
+     "-2,1": "MEADOW",
+     "-1,1": "MEADOW",
+     "0,1": "MEADOW",
+     "1,1": "MEADOW",
+     "-2,2": "MEADOW",
+     "-1,2": "MEADOW",
+     "0,2": "MEADOW"
+    },
+    "start": {
+     "water": 9,
+     "nutrients": 9,
+     "energy": 6
+    },
+    "events": [
+     "BLOOM_SURGE",
+     "DROUGHT",
+     "FROST"
+    ],
+    "drafts": [
+     [
+      "oak",
+      "sunberry",
+      "moonflower"
+     ],
+     [
+      "oak",
+      "glowcap",
+      "rootkeeper"
+     ],
+     [
+      "silvergrass",
+      "mossrabbit",
+      "ferndeer"
+     ],
+     [
+      "sunberry",
+      "emberfox",
+      "moonowl"
+     ],
+     [
+      "moonflower",
+      "sunberry",
+      "silvergrass"
+     ],
+     [
+      "glowwing",
+      "oak",
+      "glowcap"
+     ],
+     [
+      "mossrabbit",
+      "ferndeer",
+      "dewbee"
+     ],
+     [
+      "emberfox",
+      "moonowl",
+      "glowwing"
+     ]
+    ],
+    "objectives": []
+   },
+   "moves": [
+    {
+     "species": "oak",
+     "cell": "0,0"
+    },
+    {
+     "species": "oak",
+     "cell": "1,0"
+    },
+    {
+     "species": "silvergrass",
+     "cell": "-2,2"
+    },
+    {
+     "species": "sunberry",
+     "cell": "-2,1"
+    },
+    {
+     "species": "moonflower",
+     "cell": "-1,2"
+    },
+    {
+     "species": "glowwing",
+     "cell": "-1,1"
+    }
+   ],
+   "expect": {
+    "status": "playing",
+    "turn": 6,
+    "finalResources": [
+     6,
+     12,
+     12
+    ],
+    "cellCount": 6,
+    "checkpoints": [
+     {
+      "turn": 1,
+      "resourcesAfterGrowth": [
+       7,
+       7,
+       5
+      ],
+      "resourcesAfterPhaseCheck": [
+       7,
+       7,
+       5
+      ]
+     },
+     {
+      "turn": 2,
+      "resourcesAfterGrowth": [
+       6,
+       7,
+       4
+      ],
+      "resourcesAfterPhaseCheck": [
+       6,
+       7,
+       4
+      ]
+     },
+     {
+      "turn": 3,
+      "resourcesAfterGrowth": [
+       10,
+       10,
+       4
+      ],
+      "resourcesAfterPhaseCheck": [
+       10,
+       10,
+       4
+      ]
+     },
+     {
+      "turn": 4,
+      "resourcesAfterGrowth": [
+       11,
+       12,
+       7
+      ],
+      "resourcesAfterPhaseCheck": [
+       11,
+       12,
+       7
+      ]
+     },
+     {
+      "turn": 5,
+      "resourcesAfterGrowth": [
+       10,
+       12,
+       12
+      ],
+      "resourcesAfterPhaseCheck": [
+       10,
+       12,
+       12
+      ]
+     },
+     {
+      "turn": 6,
+      "resourcesAfterGrowth": [
+       9,
+       12,
+       12
+      ],
+      "resourcesAfterPhaseCheck": [
+       6,
+       12,
+       12
+      ]
+     }
+    ],
+    "phases": [
+     {
+      "phase": "BLOOM",
+      "event": "BLOOM_SURGE",
+      "survived": true,
+      "healthTotal": 66,
+      "components": [
+       13,
+       20,
+       0,
+       20,
+       13
+      ],
+      "living": 3,
+      "links": 0,
+      "species": 2,
+      "hit": [
+       0,
+       0,
+       0
+      ],
+      "mitigation": 1,
+      "resourcesAfter": [
+       10,
+       10,
+       4
+      ]
+     },
+     {
+      "phase": "WITHERING",
+      "event": "DROUGHT",
+      "survived": true,
+      "healthTotal": 85,
+      "components": [
+       20,
+       20,
+       15,
+       10,
+       20
+      ],
+      "living": 6,
+      "links": 3,
+      "species": 5,
+      "hit": [
+       -3,
+       0,
+       0
+      ],
+      "mitigation": 1,
+      "resourcesAfter": [
+       6,
+       12,
+       12
+      ]
+     }
+    ],
+    "stateHash": "fcc729a4780f9b1f"
+   }
+  },
+  {
+   "id": "full-win-drought-frost-v1",
+   "description": "A completed 8-placement winning game (drought-frost) on a frozen generated challenge.",
+   "covers": [
+    "complete game",
+    "three phase transitions",
+    "event hits and silvergrass mitigation",
+    "resource production and consumption",
+    "health evaluation"
+   ],
+   "version": 1,
+   "oracle": "baseline commit c202929 engine",
+   "challenge": {
+    "version": 1,
+    "dayId": "2026-12-08",
+    "terrain": {
+     "0,-2": "MEADOW",
+     "1,-2": "MEADOW",
+     "2,-2": "WETLAND",
+     "-1,-1": "FOREST",
+     "0,-1": "MEADOW",
+     "1,-1": "MEADOW",
+     "2,-1": "WETLAND",
+     "-2,0": "FOREST",
+     "-1,0": "FOREST",
+     "0,0": "MEADOW",
+     "1,0": "FOREST",
+     "2,0": "WETLAND",
+     "-2,1": "WETLAND",
+     "-1,1": "FOREST",
+     "0,1": "ROCKY",
+     "1,1": "MAGICAL_SOIL",
+     "-2,2": "MEADOW",
+     "-1,2": "ROCKY",
+     "0,2": "MEADOW"
+    },
+    "start": {
+     "water": 7,
+     "nutrients": 5,
+     "energy": 6
+    },
+    "events": [
+     "BLOOM_SURGE",
+     "DROUGHT",
+     "FROST"
+    ],
+    "drafts": [
+     [
+      "ferndeer",
+      "silvergrass",
+      "oak"
+     ],
+     [
+      "silvergrass",
+      "dewbee",
+      "emberfox"
+     ],
+     [
+      "sunberry",
+      "moonowl",
+      "glowwing"
+     ],
+     [
+      "glowwing",
+      "oak",
+      "rootkeeper"
+     ],
+     [
+      "silvergrass",
+      "ferndeer",
+      "glowcap"
+     ],
+     [
+      "moonowl",
+      "mossrabbit",
+      "sunberry"
+     ],
+     [
+      "glowcap",
+      "oak",
+      "mossrabbit"
+     ],
+     [
+      "moonowl",
+      "moonflower",
+      "emberfox"
+     ]
+    ],
+    "objectives": [
+     {
+      "id": "links",
+      "kind": "links",
+      "target": 6,
+      "text": "Form 6 food-web links"
+     },
+     {
+      "id": "magic",
+      "kind": "terrain",
+      "target": 1,
+      "arg": "MAGICAL_SOIL",
+      "text": "Plant something on Magical Soil"
+     },
+     {
+      "id": "roles",
+      "kind": "roles",
+      "target": 4,
+      "text": "Keep 4 ecological roles alive"
+     }
+    ]
+   },
+   "moves": [
+    {
+     "species": "oak",
+     "cell": "-1,-1"
+    },
+    {
+     "species": "silvergrass",
+     "cell": "0,-2"
+    },
+    {
+     "species": "sunberry",
+     "cell": "1,-2"
+    },
+    {
+     "species": "rootkeeper",
+     "cell": "0,-1"
+    },
+    {
+     "species": "silvergrass",
+     "cell": "0,0"
+    },
+    {
+     "species": "mossrabbit",
+     "cell": "1,-1"
+    },
+    {
+     "species": "glowcap",
+     "cell": "-1,0"
+    },
+    {
+     "species": "moonowl",
+     "cell": "1,0"
+    }
+   ],
+   "expect": {
+    "status": "complete",
+    "turn": 8,
+    "finalResources": [
+     12,
+     12,
+     9
+    ],
+    "cellCount": 8,
+    "checkpoints": [
+     {
+      "turn": 1,
+      "resourcesAfterGrowth": [
+       5,
+       3,
+       5
+      ],
+      "resourcesAfterPhaseCheck": [
+       5,
+       3,
+       5
+      ]
+     },
+     {
+      "turn": 2,
+      "resourcesAfterGrowth": [
+       8,
+       4,
+       5
+      ],
+      "resourcesAfterPhaseCheck": [
+       8,
+       4,
+       5
+      ]
+     },
+     {
+      "turn": 3,
+      "resourcesAfterGrowth": [
+       9,
+       5,
+       8
+      ],
+      "resourcesAfterPhaseCheck": [
+       9,
+       5,
+       8
+      ]
+     },
+     {
+      "turn": 4,
+      "resourcesAfterGrowth": [
+       9,
+       8,
+       11
+      ],
+      "resourcesAfterPhaseCheck": [
+       9,
+       8,
+       11
+      ]
+     },
+     {
+      "turn": 5,
+      "resourcesAfterGrowth": [
+       12,
+       12,
+       12
+      ],
+      "resourcesAfterPhaseCheck": [
+       12,
+       12,
+       12
+      ]
+     },
+     {
+      "turn": 6,
+      "resourcesAfterGrowth": [
+       12,
+       12,
+       12
+      ],
+      "resourcesAfterPhaseCheck": [
+       10,
+       12,
+       12
+      ]
+     },
+     {
+      "turn": 7,
+      "resourcesAfterGrowth": [
+       12,
+       12,
+       12
+      ],
+      "resourcesAfterPhaseCheck": [
+       12,
+       12,
+       12
+      ]
+     },
+     {
+      "turn": 8,
+      "resourcesAfterGrowth": [
+       12,
+       12,
+       12
+      ],
+      "resourcesAfterPhaseCheck": [
+       12,
+       12,
+       9
+      ]
+     }
+    ],
+    "phases": [
+     {
+      "phase": "BLOOM",
+      "event": "BLOOM_SURGE",
+      "survived": true,
+      "healthTotal": 76,
+      "components": [
+       16,
+       20,
+       0,
+       20,
+       20
+      ],
+      "living": 3,
+      "links": 0,
+      "species": 3,
+      "hit": [
+       0,
+       0,
+       0
+      ],
+      "mitigation": 1,
+      "resourcesAfter": [
+       9,
+       5,
+       8
+      ]
+     },
+     {
+      "phase": "WITHERING",
+      "event": "DROUGHT",
+      "survived": true,
+      "healthTotal": 93,
+      "components": [
+       20,
+       20,
+       20,
+       13,
+       20
+      ],
+      "living": 6,
+      "links": 6,
+      "species": 5,
+      "hit": [
+       -2,
+       0,
+       0
+      ],
+      "mitigation": 2,
+      "resourcesAfter": [
+       10,
+       12,
+       12
+      ]
+     },
+     {
+      "phase": "FROSTFALL",
+      "event": "FROST",
+      "survived": true,
+      "healthTotal": 100,
+      "components": [
+       20,
+       20,
+       20,
+       20,
+       20
+      ],
+      "living": 8,
+      "links": 10,
+      "species": 7,
+      "hit": [
+       0,
+       0,
+       -3
+      ],
+      "mitigation": 2,
+      "resourcesAfter": [
+       12,
+       12,
+       9
+      ]
+     }
+    ],
+    "stateHash": "90f1505de0b9be7f"
+   }
+  },
+  {
+   "id": "full-win-drought-frost-v2",
+   "description": "A completed 8-placement winning game (drought-frost) on a frozen generated challenge.",
+   "covers": [
+    "complete game",
+    "three phase transitions",
+    "event hits and silvergrass mitigation",
+    "resource production and consumption",
+    "health evaluation"
+   ],
+   "version": 2,
+   "oracle": "baseline commit c202929 engine",
+   "challenge": {
+    "version": 2,
+    "dayId": "2026-12-08",
+    "terrain": {
+     "0,-2": "MEADOW",
+     "1,-2": "MEADOW",
+     "2,-2": "WETLAND",
+     "-1,-1": "FOREST",
+     "0,-1": "MEADOW",
+     "1,-1": "MEADOW",
+     "2,-1": "WETLAND",
+     "-2,0": "FOREST",
+     "-1,0": "FOREST",
+     "0,0": "MEADOW",
+     "1,0": "FOREST",
+     "2,0": "WETLAND",
+     "-2,1": "WETLAND",
+     "-1,1": "FOREST",
+     "0,1": "ROCKY",
+     "1,1": "MAGICAL_SOIL",
+     "-2,2": "MEADOW",
+     "-1,2": "ROCKY",
+     "0,2": "MEADOW"
+    },
+    "start": {
+     "water": 7,
+     "nutrients": 5,
+     "energy": 6
+    },
+    "events": [
+     "BLOOM_SURGE",
+     "DROUGHT",
+     "FROST"
+    ],
+    "drafts": [
+     [
+      "ferndeer",
+      "silvergrass",
+      "oak"
+     ],
+     [
+      "silvergrass",
+      "dewbee",
+      "emberfox"
+     ],
+     [
+      "sunberry",
+      "moonowl",
+      "glowwing"
+     ],
+     [
+      "glowwing",
+      "oak",
+      "rootkeeper"
+     ],
+     [
+      "silvergrass",
+      "ferndeer",
+      "glowcap"
+     ],
+     [
+      "moonowl",
+      "mossrabbit",
+      "sunberry"
+     ],
+     [
+      "glowcap",
+      "oak",
+      "mossrabbit"
+     ],
+     [
+      "moonowl",
+      "moonflower",
+      "emberfox"
+     ]
+    ],
+    "objectives": [
+     {
+      "id": "links",
+      "kind": "links",
+      "target": 6,
+      "text": "Form 6 food-web links"
+     },
+     {
+      "id": "magic",
+      "kind": "terrain",
+      "target": 1,
+      "arg": "MAGICAL_SOIL",
+      "text": "Plant something on Magical Soil"
+     },
+     {
+      "id": "roles",
+      "kind": "roles",
+      "target": 4,
+      "text": "Keep 4 ecological roles alive"
+     }
+    ]
+   },
+   "moves": [
+    {
+     "species": "oak",
+     "cell": "-1,-1"
+    },
+    {
+     "species": "silvergrass",
+     "cell": "0,-2"
+    },
+    {
+     "species": "sunberry",
+     "cell": "1,-2"
+    },
+    {
+     "species": "rootkeeper",
+     "cell": "0,-1"
+    },
+    {
+     "species": "silvergrass",
+     "cell": "0,0"
+    },
+    {
+     "species": "mossrabbit",
+     "cell": "1,-1"
+    },
+    {
+     "species": "glowcap",
+     "cell": "-1,0"
+    },
+    {
+     "species": "moonowl",
+     "cell": "1,0"
+    }
+   ],
+   "expect": {
+    "status": "complete",
+    "turn": 8,
+    "finalResources": [
+     12,
+     12,
+     9
+    ],
+    "cellCount": 8,
+    "checkpoints": [
+     {
+      "turn": 1,
+      "resourcesAfterGrowth": [
+       5,
+       3,
+       5
+      ],
+      "resourcesAfterPhaseCheck": [
+       5,
+       3,
+       5
+      ]
+     },
+     {
+      "turn": 2,
+      "resourcesAfterGrowth": [
+       8,
+       4,
+       5
+      ],
+      "resourcesAfterPhaseCheck": [
+       8,
+       4,
+       5
+      ]
+     },
+     {
+      "turn": 3,
+      "resourcesAfterGrowth": [
+       9,
+       5,
+       8
+      ],
+      "resourcesAfterPhaseCheck": [
+       9,
+       5,
+       8
+      ]
+     },
+     {
+      "turn": 4,
+      "resourcesAfterGrowth": [
+       9,
+       8,
+       11
+      ],
+      "resourcesAfterPhaseCheck": [
+       9,
+       8,
+       11
+      ]
+     },
+     {
+      "turn": 5,
+      "resourcesAfterGrowth": [
+       12,
+       12,
+       12
+      ],
+      "resourcesAfterPhaseCheck": [
+       12,
+       12,
+       12
+      ]
+     },
+     {
+      "turn": 6,
+      "resourcesAfterGrowth": [
+       12,
+       12,
+       12
+      ],
+      "resourcesAfterPhaseCheck": [
+       10,
+       12,
+       12
+      ]
+     },
+     {
+      "turn": 7,
+      "resourcesAfterGrowth": [
+       12,
+       12,
+       12
+      ],
+      "resourcesAfterPhaseCheck": [
+       12,
+       12,
+       12
+      ]
+     },
+     {
+      "turn": 8,
+      "resourcesAfterGrowth": [
+       12,
+       12,
+       12
+      ],
+      "resourcesAfterPhaseCheck": [
+       12,
+       12,
+       9
+      ]
+     }
+    ],
+    "phases": [
+     {
+      "phase": "BLOOM",
+      "event": "BLOOM_SURGE",
+      "survived": true,
+      "healthTotal": 76,
+      "components": [
+       16,
+       20,
+       0,
+       20,
+       20
+      ],
+      "living": 3,
+      "links": 0,
+      "species": 3,
+      "hit": [
+       0,
+       0,
+       0
+      ],
+      "mitigation": 1,
+      "resourcesAfter": [
+       9,
+       5,
+       8
+      ]
+     },
+     {
+      "phase": "WITHERING",
+      "event": "DROUGHT",
+      "survived": true,
+      "healthTotal": 93,
+      "components": [
+       20,
+       20,
+       20,
+       13,
+       20
+      ],
+      "living": 6,
+      "links": 6,
+      "species": 5,
+      "hit": [
+       -2,
+       0,
+       0
+      ],
+      "mitigation": 2,
+      "resourcesAfter": [
+       10,
+       12,
+       12
+      ]
+     },
+     {
+      "phase": "FROSTFALL",
+      "event": "FROST",
+      "survived": true,
+      "healthTotal": 100,
+      "components": [
+       20,
+       20,
+       20,
+       20,
+       20
+      ],
+      "living": 8,
+      "links": 10,
+      "species": 7,
+      "hit": [
+       0,
+       0,
+       -3
+      ],
+      "mitigation": 2,
+      "resourcesAfter": [
+       12,
+       12,
+       9
+      ]
+     }
+    ],
+    "stateHash": "90f1505de0b9be7f"
+   }
+  },
+  {
+   "id": "full-win-blight-flood-v1",
+   "description": "A completed 8-placement winning game (blight-flood) on a frozen generated challenge.",
+   "covers": [
+    "complete game",
+    "three phase transitions",
+    "event hits and silvergrass mitigation",
+    "resource production and consumption",
+    "health evaluation"
+   ],
+   "version": 1,
+   "oracle": "baseline commit c202929 engine",
+   "challenge": {
+    "version": 1,
+    "dayId": "2026-12-02",
+    "terrain": {
+     "0,-2": "MEADOW",
+     "1,-2": "WETLAND",
+     "2,-2": "MAGICAL_SOIL",
+     "-1,-1": "MEADOW",
+     "0,-1": "MEADOW",
+     "1,-1": "MEADOW",
+     "2,-1": "FOREST",
+     "-2,0": "MEADOW",
+     "-1,0": "MAGICAL_SOIL",
+     "0,0": "FOREST",
+     "1,0": "WETLAND",
+     "2,0": "ROCKY",
+     "-2,1": "MEADOW",
+     "-1,1": "ROCKY",
+     "0,1": "FOREST",
+     "1,1": "MEADOW",
+     "-2,2": "FOREST",
+     "-1,2": "ROCKY",
+     "0,2": "WETLAND"
+    },
+    "start": {
+     "water": 7,
+     "nutrients": 5,
+     "energy": 6
+    },
+    "events": [
+     "BLOOM_SURGE",
+     "BLIGHT",
+     "FLOOD"
+    ],
+    "drafts": [
+     [
+      "rootkeeper",
+      "sunberry",
+      "moonowl"
+     ],
+     [
+      "moonowl",
+      "ferndeer",
+      "glowcap"
+     ],
+     [
+      "moonowl",
+      "emberfox",
+      "dewbee"
+     ],
+     [
+      "oak",
+      "dewbee",
+      "silvergrass"
+     ],
+     [
+      "dewbee",
+      "glowcap",
+      "emberfox"
+     ],
+     [
+      "ferndeer",
+      "emberfox",
+      "rootkeeper"
+     ],
+     [
+      "oak",
+      "glowcap",
+      "rootkeeper"
+     ],
+     [
+      "sunberry",
+      "silvergrass",
+      "glowwing"
+     ]
+    ],
+    "objectives": [
+     {
+      "id": "roles",
+      "kind": "roles",
+      "target": 4,
+      "text": "Keep 4 ecological roles alive"
+     },
+     {
+      "id": "energy",
+      "kind": "resource",
+      "target": 7,
+      "arg": "energy",
+      "text": "Finish with 7+ Energy"
+     },
+     {
+      "id": "magic",
+      "kind": "terrain",
+      "target": 1,
+      "arg": "MAGICAL_SOIL",
+      "text": "Plant something on Magical Soil"
+     }
+    ]
+   },
+   "moves": [
+    {
+     "species": "sunberry",
+     "cell": "0,0"
+    },
+    {
+     "species": "glowcap",
+     "cell": "-1,0"
+    },
+    {
+     "species": "dewbee",
+     "cell": "1,0"
+    },
+    {
+     "species": "silvergrass",
+     "cell": "-2,1"
+    },
+    {
+     "species": "dewbee",
+     "cell": "0,-1"
+    },
+    {
+     "species": "ferndeer",
+     "cell": "-2,0"
+    },
+    {
+     "species": "rootkeeper",
+     "cell": "-1,1"
+    },
+    {
+     "species": "silvergrass",
+     "cell": "2,0"
+    }
+   ],
+   "expect": {
+    "status": "complete",
+    "turn": 8,
+    "finalResources": [
+     12,
+     10,
+     12
+    ],
+    "cellCount": 8,
+    "checkpoints": [
+     {
+      "turn": 1,
+      "resourcesAfterGrowth": [
+       5,
+       4,
+       8
+      ],
+      "resourcesAfterPhaseCheck": [
+       5,
+       4,
+       8
+      ]
+     },
+     {
+      "turn": 2,
+      "resourcesAfterGrowth": [
+       3,
+       8,
+       8
+      ],
+      "resourcesAfterPhaseCheck": [
+       3,
+       8,
+       8
+      ]
+     },
+     {
+      "turn": 3,
+      "resourcesAfterGrowth": [
+       3,
+       12,
+       10
+      ],
+      "resourcesAfterPhaseCheck": [
+       3,
+       12,
+       10
+      ]
+     },
+     {
+      "turn": 4,
+      "resourcesAfterGrowth": [
+       6,
+       12,
+       12
+      ],
+      "resourcesAfterPhaseCheck": [
+       6,
+       12,
+       12
+      ]
+     },
+     {
+      "turn": 5,
+      "resourcesAfterGrowth": [
+       9,
+       12,
+       12
+      ],
+      "resourcesAfterPhaseCheck": [
+       9,
+       12,
+       12
+      ]
+     },
+     {
+      "turn": 6,
+      "resourcesAfterGrowth": [
+       12,
+       12,
+       12
+      ],
+      "resourcesAfterPhaseCheck": [
+       12,
+       9,
+       12
+      ]
+     },
+     {
+      "turn": 7,
+      "resourcesAfterGrowth": [
+       12,
+       12,
+       12
+      ],
+      "resourcesAfterPhaseCheck": [
+       12,
+       12,
+       12
+      ]
+     },
+     {
+      "turn": 8,
+      "resourcesAfterGrowth": [
+       12,
+       12,
+       12
+      ],
+      "resourcesAfterPhaseCheck": [
+       12,
+       10,
+       12
+      ]
+     }
+    ],
+    "phases": [
+     {
+      "phase": "BLOOM",
+      "event": "BLOOM_SURGE",
+      "survived": true,
+      "healthTotal": 90,
+      "components": [
+       10,
+       20,
+       20,
+       20,
+       20
+      ],
+      "living": 3,
+      "links": 3,
+      "species": 3,
+      "hit": [
+       0,
+       0,
+       0
+      ],
+      "mitigation": 0,
+      "resourcesAfter": [
+       3,
+       12,
+       10
+      ]
+     },
+     {
+      "phase": "WITHERING",
+      "event": "BLIGHT",
+      "survived": true,
+      "healthTotal": 90,
+      "components": [
+       20,
+       20,
+       20,
+       10,
+       20
+      ],
+      "living": 6,
+      "links": 9,
+      "species": 5,
+      "hit": [
+       0,
+       -3,
+       0
+      ],
+      "mitigation": 1,
+      "resourcesAfter": [
+       12,
+       9,
+       12
+      ]
+     },
+     {
+      "phase": "FROSTFALL",
+      "event": "FLOOD",
+      "survived": true,
+      "healthTotal": 91,
+      "components": [
+       20,
+       20,
+       20,
+       14,
+       17
+      ],
+      "living": 8,
+      "links": 11,
+      "species": 6,
+      "hit": [
+       0,
+       -2,
+       0
+      ],
+      "mitigation": 2,
+      "resourcesAfter": [
+       12,
+       10,
+       12
+      ]
+     }
+    ],
+    "stateHash": "f4ce15966e8621ec"
+   }
+  },
+  {
+   "id": "full-win-blight-flood-v2",
+   "description": "A completed 8-placement winning game (blight-flood) on a frozen generated challenge.",
+   "covers": [
+    "complete game",
+    "three phase transitions",
+    "event hits and silvergrass mitigation",
+    "resource production and consumption",
+    "health evaluation"
+   ],
+   "version": 2,
+   "oracle": "baseline commit c202929 engine",
+   "challenge": {
+    "version": 2,
+    "dayId": "2026-12-02",
+    "terrain": {
+     "0,-2": "MEADOW",
+     "1,-2": "WETLAND",
+     "2,-2": "MAGICAL_SOIL",
+     "-1,-1": "MEADOW",
+     "0,-1": "MEADOW",
+     "1,-1": "MEADOW",
+     "2,-1": "FOREST",
+     "-2,0": "MEADOW",
+     "-1,0": "MAGICAL_SOIL",
+     "0,0": "FOREST",
+     "1,0": "WETLAND",
+     "2,0": "ROCKY",
+     "-2,1": "MEADOW",
+     "-1,1": "ROCKY",
+     "0,1": "FOREST",
+     "1,1": "MEADOW",
+     "-2,2": "FOREST",
+     "-1,2": "ROCKY",
+     "0,2": "WETLAND"
+    },
+    "start": {
+     "water": 7,
+     "nutrients": 5,
+     "energy": 6
+    },
+    "events": [
+     "BLOOM_SURGE",
+     "BLIGHT",
+     "FLOOD"
+    ],
+    "drafts": [
+     [
+      "rootkeeper",
+      "sunberry",
+      "moonowl"
+     ],
+     [
+      "moonowl",
+      "ferndeer",
+      "glowcap"
+     ],
+     [
+      "moonowl",
+      "emberfox",
+      "dewbee"
+     ],
+     [
+      "oak",
+      "dewbee",
+      "silvergrass"
+     ],
+     [
+      "dewbee",
+      "glowcap",
+      "emberfox"
+     ],
+     [
+      "ferndeer",
+      "emberfox",
+      "rootkeeper"
+     ],
+     [
+      "oak",
+      "glowcap",
+      "rootkeeper"
+     ],
+     [
+      "sunberry",
+      "silvergrass",
+      "glowwing"
+     ]
+    ],
+    "objectives": [
+     {
+      "id": "roles",
+      "kind": "roles",
+      "target": 4,
+      "text": "Keep 4 ecological roles alive"
+     },
+     {
+      "id": "energy",
+      "kind": "resource",
+      "target": 7,
+      "arg": "energy",
+      "text": "Finish with 7+ Energy"
+     },
+     {
+      "id": "magic",
+      "kind": "terrain",
+      "target": 1,
+      "arg": "MAGICAL_SOIL",
+      "text": "Plant something on Magical Soil"
+     }
+    ]
+   },
+   "moves": [
+    {
+     "species": "sunberry",
+     "cell": "0,0"
+    },
+    {
+     "species": "glowcap",
+     "cell": "-1,0"
+    },
+    {
+     "species": "dewbee",
+     "cell": "1,0"
+    },
+    {
+     "species": "silvergrass",
+     "cell": "-2,1"
+    },
+    {
+     "species": "dewbee",
+     "cell": "0,-1"
+    },
+    {
+     "species": "ferndeer",
+     "cell": "-2,0"
+    },
+    {
+     "species": "rootkeeper",
+     "cell": "-1,1"
+    },
+    {
+     "species": "silvergrass",
+     "cell": "2,0"
+    }
+   ],
+   "expect": {
+    "status": "complete",
+    "turn": 8,
+    "finalResources": [
+     12,
+     10,
+     12
+    ],
+    "cellCount": 8,
+    "checkpoints": [
+     {
+      "turn": 1,
+      "resourcesAfterGrowth": [
+       5,
+       4,
+       8
+      ],
+      "resourcesAfterPhaseCheck": [
+       5,
+       4,
+       8
+      ]
+     },
+     {
+      "turn": 2,
+      "resourcesAfterGrowth": [
+       3,
+       8,
+       8
+      ],
+      "resourcesAfterPhaseCheck": [
+       3,
+       8,
+       8
+      ]
+     },
+     {
+      "turn": 3,
+      "resourcesAfterGrowth": [
+       3,
+       12,
+       10
+      ],
+      "resourcesAfterPhaseCheck": [
+       3,
+       12,
+       10
+      ]
+     },
+     {
+      "turn": 4,
+      "resourcesAfterGrowth": [
+       6,
+       12,
+       12
+      ],
+      "resourcesAfterPhaseCheck": [
+       6,
+       12,
+       12
+      ]
+     },
+     {
+      "turn": 5,
+      "resourcesAfterGrowth": [
+       9,
+       12,
+       12
+      ],
+      "resourcesAfterPhaseCheck": [
+       9,
+       12,
+       12
+      ]
+     },
+     {
+      "turn": 6,
+      "resourcesAfterGrowth": [
+       12,
+       12,
+       12
+      ],
+      "resourcesAfterPhaseCheck": [
+       12,
+       9,
+       12
+      ]
+     },
+     {
+      "turn": 7,
+      "resourcesAfterGrowth": [
+       12,
+       12,
+       12
+      ],
+      "resourcesAfterPhaseCheck": [
+       12,
+       12,
+       12
+      ]
+     },
+     {
+      "turn": 8,
+      "resourcesAfterGrowth": [
+       12,
+       12,
+       12
+      ],
+      "resourcesAfterPhaseCheck": [
+       12,
+       10,
+       12
+      ]
+     }
+    ],
+    "phases": [
+     {
+      "phase": "BLOOM",
+      "event": "BLOOM_SURGE",
+      "survived": true,
+      "healthTotal": 90,
+      "components": [
+       10,
+       20,
+       20,
+       20,
+       20
+      ],
+      "living": 3,
+      "links": 3,
+      "species": 3,
+      "hit": [
+       0,
+       0,
+       0
+      ],
+      "mitigation": 0,
+      "resourcesAfter": [
+       3,
+       12,
+       10
+      ]
+     },
+     {
+      "phase": "WITHERING",
+      "event": "BLIGHT",
+      "survived": true,
+      "healthTotal": 90,
+      "components": [
+       20,
+       20,
+       20,
+       10,
+       20
+      ],
+      "living": 6,
+      "links": 9,
+      "species": 5,
+      "hit": [
+       0,
+       -3,
+       0
+      ],
+      "mitigation": 1,
+      "resourcesAfter": [
+       12,
+       9,
+       12
+      ]
+     },
+     {
+      "phase": "FROSTFALL",
+      "event": "FLOOD",
+      "survived": true,
+      "healthTotal": 91,
+      "components": [
+       20,
+       20,
+       20,
+       14,
+       17
+      ],
+      "living": 8,
+      "links": 11,
+      "species": 6,
+      "hit": [
+       0,
+       -2,
+       0
+      ],
+      "mitigation": 2,
+      "resourcesAfter": [
+       12,
+       10,
+       12
+      ]
+     }
+    ],
+    "stateHash": "f4ce15966e8621ec"
+   }
+  },
+  {
+   "id": "collapse-withering-v1",
+   "description": "A run that survives Bloom and fails the Withering check (run ends after turn 6).",
+   "covers": [
+    "failed survival check",
+    "run ends early",
+    "event hit before evaluation"
+   ],
+   "version": 1,
+   "oracle": "baseline commit c202929 engine",
+   "challenge": {
+    "version": 1,
+    "dayId": "2026-12-11",
+    "terrain": {
+     "0,-2": "MEADOW",
+     "1,-2": "MAGICAL_SOIL",
+     "2,-2": "WETLAND",
+     "-1,-1": "MEADOW",
+     "0,-1": "FOREST",
+     "1,-1": "FOREST",
+     "2,-1": "ROCKY",
+     "-2,0": "WETLAND",
+     "-1,0": "MEADOW",
+     "0,0": "FOREST",
+     "1,0": "FOREST",
+     "2,0": "MEADOW",
+     "-2,1": "MAGICAL_SOIL",
+     "-1,1": "WETLAND",
+     "0,1": "FOREST",
+     "1,1": "ROCKY",
+     "-2,2": "ROCKY",
+     "-1,2": "WETLAND",
+     "0,2": "MEADOW"
+    },
+    "start": {
+     "water": 6,
+     "nutrients": 5,
+     "energy": 7
+    },
+    "events": [
+     "BLOOM_SURGE",
+     "DROUGHT",
+     "FLOOD"
+    ],
+    "drafts": [
+     [
+      "silvergrass",
+      "oak",
+      "ferndeer"
+     ],
+     [
+      "ferndeer",
+      "dewbee",
+      "moonflower"
+     ],
+     [
+      "rootkeeper",
+      "ferndeer",
+      "moonowl"
+     ],
+     [
+      "rootkeeper",
+      "emberfox",
+      "moonflower"
+     ],
+     [
+      "oak",
+      "glowwing",
+      "rootkeeper"
+     ],
+     [
+      "mossrabbit",
+      "sunberry",
+      "moonflower"
+     ],
+     [
+      "dewbee",
+      "emberfox",
+      "glowcap"
+     ],
+     [
+      "sunberry",
+      "glowcap",
+      "dewbee"
+     ]
+    ],
+    "objectives": [
+     {
+      "id": "magic",
+      "kind": "terrain",
+      "target": 1,
+      "arg": "MAGICAL_SOIL",
+      "text": "Plant something on Magical Soil"
+     },
+     {
+      "id": "energy",
+      "kind": "resource",
+      "target": 5,
+      "arg": "energy",
+      "text": "Finish with 5+ Energy"
+     },
+     {
+      "id": "species",
+      "kind": "species",
+      "target": 6,
+      "text": "Keep 6 different species thriving"
+     }
+    ]
+   },
+   "moves": [
+    {
+     "species": "silvergrass",
+     "cell": "-1,-1"
+    },
+    {
+     "species": "ferndeer",
+     "cell": "0,-1"
+    },
+    {
+     "species": "moonowl",
+     "cell": "1,-1"
+    },
+    {
+     "species": "moonflower",
+     "cell": "0,2"
+    },
+    {
+     "species": "glowwing",
+     "cell": "-1,2"
+    },
+    {
+     "species": "moonflower",
+     "cell": "-1,0"
+    }
+   ],
+   "expect": {
+    "status": "collapsed",
+    "turn": 6,
+    "finalResources": [
+     0,
+     12,
+     12
+    ],
+    "cellCount": 6,
+    "checkpoints": [
+     {
+      "turn": 1,
+      "resourcesAfterGrowth": [
+       8,
+       4,
+       7
+      ],
+      "resourcesAfterPhaseCheck": [
+       8,
+       4,
+       7
+      ]
+     },
+     {
+      "turn": 2,
+      "resourcesAfterGrowth": [
+       9,
+       6,
+       4
+      ],
+      "resourcesAfterPhaseCheck": [
+       9,
+       6,
+       4
+      ]
+     },
+     {
+      "turn": 3,
+      "resourcesAfterGrowth": [
+       11,
+       8,
+       4
+      ],
+      "resourcesAfterPhaseCheck": [
+       11,
+       8,
+       4
+      ]
+     },
+     {
+      "turn": 4,
+      "resourcesAfterGrowth": [
+       8,
+       10,
+       7
+      ],
+      "resourcesAfterPhaseCheck": [
+       8,
+       10,
+       7
+      ]
+     },
+     {
+      "turn": 5,
+      "resourcesAfterGrowth": [
+       6,
+       12,
+       11
+      ],
+      "resourcesAfterPhaseCheck": [
+       6,
+       12,
+       11
+      ]
+     },
+     {
+      "turn": 6,
+      "resourcesAfterGrowth": [
+       1,
+       12,
+       12
+      ],
+      "resourcesAfterPhaseCheck": [
+       0,
+       12,
+       12
+      ]
+     }
+    ],
+    "phases": [
+     {
+      "phase": "BLOOM",
+      "event": "BLOOM_SURGE",
+      "survived": true,
+      "healthTotal": 93,
+      "components": [
+       13,
+       20,
+       20,
+       20,
+       20
+      ],
+      "living": 3,
+      "links": 2,
+      "species": 3,
+      "hit": [
+       0,
+       0,
+       0
+      ],
+      "mitigation": 1,
+      "resourcesAfter": [
+       11,
+       8,
+       4
+      ]
+     },
+     {
+      "phase": "WITHERING",
+      "event": "DROUGHT",
+      "survived": false,
+      "healthTotal": 48,
+      "components": [
+       0,
+       16,
+       10,
+       6,
+       16
+      ],
+      "living": 4,
+      "links": 2,
+      "species": 4,
+      "hit": [
+       -3,
+       0,
+       0
+      ],
+      "mitigation": 1,
+      "resourcesAfter": [
+       0,
+       12,
+       12
+      ]
+     }
+    ],
+    "stateHash": "c84a16576d314b81"
+   }
+  },
+  {
+   "id": "collapse-withering-v2",
+   "description": "A run that survives Bloom and fails the Withering check (run ends after turn 6).",
+   "covers": [
+    "failed survival check",
+    "run ends early",
+    "event hit before evaluation"
+   ],
+   "version": 2,
+   "oracle": "baseline commit c202929 engine",
+   "challenge": {
+    "version": 2,
+    "dayId": "2026-12-11",
+    "terrain": {
+     "0,-2": "MEADOW",
+     "1,-2": "MAGICAL_SOIL",
+     "2,-2": "WETLAND",
+     "-1,-1": "MEADOW",
+     "0,-1": "FOREST",
+     "1,-1": "FOREST",
+     "2,-1": "ROCKY",
+     "-2,0": "WETLAND",
+     "-1,0": "MEADOW",
+     "0,0": "FOREST",
+     "1,0": "FOREST",
+     "2,0": "MEADOW",
+     "-2,1": "MAGICAL_SOIL",
+     "-1,1": "WETLAND",
+     "0,1": "FOREST",
+     "1,1": "ROCKY",
+     "-2,2": "ROCKY",
+     "-1,2": "WETLAND",
+     "0,2": "MEADOW"
+    },
+    "start": {
+     "water": 6,
+     "nutrients": 5,
+     "energy": 7
+    },
+    "events": [
+     "BLOOM_SURGE",
+     "DROUGHT",
+     "FLOOD"
+    ],
+    "drafts": [
+     [
+      "silvergrass",
+      "oak",
+      "ferndeer"
+     ],
+     [
+      "ferndeer",
+      "dewbee",
+      "moonflower"
+     ],
+     [
+      "rootkeeper",
+      "ferndeer",
+      "moonowl"
+     ],
+     [
+      "rootkeeper",
+      "emberfox",
+      "moonflower"
+     ],
+     [
+      "oak",
+      "glowwing",
+      "rootkeeper"
+     ],
+     [
+      "mossrabbit",
+      "sunberry",
+      "moonflower"
+     ],
+     [
+      "dewbee",
+      "emberfox",
+      "glowcap"
+     ],
+     [
+      "sunberry",
+      "glowcap",
+      "dewbee"
+     ]
+    ],
+    "objectives": [
+     {
+      "id": "magic",
+      "kind": "terrain",
+      "target": 1,
+      "arg": "MAGICAL_SOIL",
+      "text": "Plant something on Magical Soil"
+     },
+     {
+      "id": "energy",
+      "kind": "resource",
+      "target": 5,
+      "arg": "energy",
+      "text": "Finish with 5+ Energy"
+     },
+     {
+      "id": "species",
+      "kind": "species",
+      "target": 6,
+      "text": "Keep 6 different species thriving"
+     }
+    ]
+   },
+   "moves": [
+    {
+     "species": "silvergrass",
+     "cell": "-1,-1"
+    },
+    {
+     "species": "ferndeer",
+     "cell": "0,-1"
+    },
+    {
+     "species": "moonowl",
+     "cell": "1,-1"
+    },
+    {
+     "species": "moonflower",
+     "cell": "0,2"
+    },
+    {
+     "species": "glowwing",
+     "cell": "-1,2"
+    },
+    {
+     "species": "moonflower",
+     "cell": "-1,0"
+    }
+   ],
+   "expect": {
+    "status": "collapsed",
+    "turn": 6,
+    "finalResources": [
+     0,
+     12,
+     12
+    ],
+    "cellCount": 6,
+    "checkpoints": [
+     {
+      "turn": 1,
+      "resourcesAfterGrowth": [
+       8,
+       4,
+       7
+      ],
+      "resourcesAfterPhaseCheck": [
+       8,
+       4,
+       7
+      ]
+     },
+     {
+      "turn": 2,
+      "resourcesAfterGrowth": [
+       9,
+       6,
+       4
+      ],
+      "resourcesAfterPhaseCheck": [
+       9,
+       6,
+       4
+      ]
+     },
+     {
+      "turn": 3,
+      "resourcesAfterGrowth": [
+       11,
+       8,
+       4
+      ],
+      "resourcesAfterPhaseCheck": [
+       11,
+       8,
+       4
+      ]
+     },
+     {
+      "turn": 4,
+      "resourcesAfterGrowth": [
+       8,
+       10,
+       7
+      ],
+      "resourcesAfterPhaseCheck": [
+       8,
+       10,
+       7
+      ]
+     },
+     {
+      "turn": 5,
+      "resourcesAfterGrowth": [
+       6,
+       12,
+       11
+      ],
+      "resourcesAfterPhaseCheck": [
+       6,
+       12,
+       11
+      ]
+     },
+     {
+      "turn": 6,
+      "resourcesAfterGrowth": [
+       1,
+       12,
+       12
+      ],
+      "resourcesAfterPhaseCheck": [
+       0,
+       12,
+       12
+      ]
+     }
+    ],
+    "phases": [
+     {
+      "phase": "BLOOM",
+      "event": "BLOOM_SURGE",
+      "survived": true,
+      "healthTotal": 93,
+      "components": [
+       13,
+       20,
+       20,
+       20,
+       20
+      ],
+      "living": 3,
+      "links": 2,
+      "species": 3,
+      "hit": [
+       0,
+       0,
+       0
+      ],
+      "mitigation": 1,
+      "resourcesAfter": [
+       11,
+       8,
+       4
+      ]
+     },
+     {
+      "phase": "WITHERING",
+      "event": "DROUGHT",
+      "survived": false,
+      "healthTotal": 48,
+      "components": [
+       0,
+       16,
+       10,
+       6,
+       16
+      ],
+      "living": 4,
+      "links": 2,
+      "species": 4,
+      "hit": [
+       -3,
+       0,
+       0
+      ],
+      "mitigation": 1,
+      "resourcesAfter": [
+       0,
+       12,
+       12
+      ]
+     }
+    ],
+    "stateHash": "c84a16576d314b81"
+   }
+  },
+  {
+   "id": "resource-clamps-v2",
+   "description": "Energy is clamped at the 12 cap; Water falls to 0 so Water-dependent plants starve at the phase check.",
+   "covers": [
+    "cap clamp",
+    "zero clamp",
+    "starvation",
+    "no negative resources"
+   ],
+   "version": 2,
+   "oracle": "baseline commit c202929 engine",
+   "challenge": {
+    "version": 2,
+    "dayId": "2030-01-01",
+    "terrain": {
+     "0,-2": "MEADOW",
+     "1,-2": "MEADOW",
+     "2,-2": "MEADOW",
+     "-1,-1": "MEADOW",
+     "0,-1": "MEADOW",
+     "1,-1": "MEADOW",
+     "2,-1": "MEADOW",
+     "-2,0": "MEADOW",
+     "-1,0": "MEADOW",
+     "0,0": "MEADOW",
+     "1,0": "MEADOW",
+     "2,0": "MEADOW",
+     "-2,1": "MEADOW",
+     "-1,1": "MEADOW",
+     "0,1": "MEADOW",
+     "1,1": "MEADOW",
+     "-2,2": "MEADOW",
+     "-1,2": "MEADOW",
+     "0,2": "MEADOW"
+    },
+    "start": {
+     "water": 2,
+     "nutrients": 12,
+     "energy": 11
+    },
+    "events": [
+     "BLOOM_SURGE",
+     "DROUGHT",
+     "FROST"
+    ],
+    "drafts": [
+     [
+      "sunberry",
+      "moonflower",
+      "silvergrass"
+     ],
+     [
+      "silvergrass",
+      "oak",
+      "glowcap"
+     ],
+     [
+      "moonflower",
+      "mossrabbit",
+      "ferndeer"
+     ],
+     [
+      "emberfox",
+      "moonowl",
+      "glowwing"
+     ],
+     [
+      "sunberry",
+      "moonflower",
+      "silvergrass"
+     ],
+     [
+      "oak",
+      "glowcap",
+      "rootkeeper"
+     ],
+     [
+      "mossrabbit",
+      "ferndeer",
+      "dewbee"
+     ],
+     [
+      "emberfox",
+      "moonowl",
+      "glowwing"
+     ]
+    ],
+    "objectives": []
+   },
+   "moves": [
+    {
+     "species": "sunberry",
+     "cell": "0,0"
+    },
+    {
+     "species": "silvergrass",
+     "cell": "1,0"
+    },
+    {
+     "species": "moonflower",
+     "cell": "-1,0"
+    }
+   ],
+   "expect": {
+    "status": "collapsed",
+    "turn": 3,
+    "finalResources": [
+     0,
+     9,
+     12
+    ],
+    "cellCount": 3,
+    "checkpoints": [
+     {
+      "turn": 1,
+      "resourcesAfterGrowth": [
+       0,
+       11,
+       12
+      ],
+      "resourcesAfterPhaseCheck": [
+       0,
+       11,
+       12
+      ]
+     },
+     {
+      "turn": 2,
+      "resourcesAfterGrowth": [
+       1,
+       10,
+       12
+      ],
+      "resourcesAfterPhaseCheck": [
+       1,
+       10,
+       12
+      ]
+     },
+     {
+      "turn": 3,
+      "resourcesAfterGrowth": [
+       0,
+       9,
+       12
+      ],
+      "resourcesAfterPhaseCheck": [
+       0,
+       9,
+       12
+      ]
+     }
+    ],
+    "phases": [
+     {
+      "phase": "BLOOM",
+      "event": "BLOOM_SURGE",
+      "survived": false,
+      "healthTotal": 32,
+      "components": [
+       0,
+       6,
+       0,
+       20,
+       6
+      ],
+      "living": 1,
+      "links": 0,
+      "species": 1,
+      "hit": [
+       0,
+       0,
+       0
+      ],
+      "mitigation": 1,
+      "resourcesAfter": [
+       0,
+       9,
+       12
+      ]
+     }
+    ],
+    "stateHash": "ba9c72df3639860a"
+   }
+  },
+  {
+   "id": "overgrazing-rootkeeper-magical-v2",
+   "description": "Three herbivores with no predator (overgrazing), a maturing Rootkeeper on Rocky ground, a Glowcap on Magical Soil (extra Energy cost, Blight resilience), Blight then Flood.",
+   "covers": [
+    "overgrazing",
+    "maturity delay",
+    "magical soil surcharge",
+    "blight and flood stress",
+    "terrain resilience"
+   ],
+   "version": 2,
+   "oracle": "baseline commit c202929 engine",
+   "challenge": {
+    "version": 2,
+    "dayId": "2030-01-01",
+    "terrain": {
+     "0,-2": "MEADOW",
+     "1,-2": "MEADOW",
+     "2,-2": "MEADOW",
+     "-1,-1": "MEADOW",
+     "0,-1": "FOREST",
+     "1,-1": "FOREST",
+     "2,-1": "MEADOW",
+     "-2,0": "MEADOW",
+     "-1,0": "MAGICAL_SOIL",
+     "0,0": "MEADOW",
+     "1,0": "MEADOW",
+     "2,0": "MEADOW",
+     "-2,1": "MEADOW",
+     "-1,1": "ROCKY",
+     "0,1": "MEADOW",
+     "1,1": "MEADOW",
+     "-2,2": "MEADOW",
+     "-1,2": "MEADOW",
+     "0,2": "MEADOW"
+    },
+    "start": {
+     "water": 10,
+     "nutrients": 10,
+     "energy": 12
+    },
+    "events": [
+     "BLOOM_SURGE",
+     "BLIGHT",
+     "FLOOD"
+    ],
+    "drafts": [
+     [
+      "sunberry",
+      "moonflower",
+      "silvergrass"
+     ],
+     [
+      "silvergrass",
+      "oak",
+      "glowcap"
+     ],
+     [
+      "rootkeeper",
+      "mossrabbit",
+      "ferndeer"
+     ],
+     [
+      "mossrabbit",
+      "emberfox",
+      "moonowl"
+     ],
+     [
+      "mossrabbit",
+      "sunberry",
+      "moonflower"
+     ],
+     [
+      "mossrabbit",
+      "oak",
+      "glowcap"
+     ],
+     [
+      "glowcap",
+      "mossrabbit",
+      "ferndeer"
+     ],
+     [
+      "ferndeer",
+      "emberfox",
+      "moonowl"
+     ]
+    ],
+    "objectives": []
+   },
+   "moves": [
+    {
+     "species": "sunberry",
+     "cell": "0,0"
+    },
+    {
+     "species": "silvergrass",
+     "cell": "2,-1"
+    },
+    {
+     "species": "rootkeeper",
+     "cell": "-1,1"
+    },
+    {
+     "species": "mossrabbit",
+     "cell": "1,0"
+    },
+    {
+     "species": "mossrabbit",
+     "cell": "0,1"
+    },
+    {
+     "species": "mossrabbit",
+     "cell": "1,-1"
+    },
+    {
+     "species": "glowcap",
+     "cell": "-1,0"
+    },
+    {
+     "species": "ferndeer",
+     "cell": "0,-1"
+    }
+   ],
+   "expect": {
+    "status": "collapsed",
+    "turn": 8,
+    "finalResources": [
+     12,
+     9,
+     10
+    ],
+    "cellCount": 8,
+    "checkpoints": [
+     {
+      "turn": 1,
+      "resourcesAfterGrowth": [
+       8,
+       9,
+       12
+      ],
+      "resourcesAfterPhaseCheck": [
+       8,
+       9,
+       12
+      ]
+     },
+     {
+      "turn": 2,
+      "resourcesAfterGrowth": [
+       9,
+       8,
+       12
+      ],
+      "resourcesAfterPhaseCheck": [
+       9,
+       8,
+       12
+      ]
+     },
+     {
+      "turn": 3,
+      "resourcesAfterGrowth": [
+       9,
+       7,
+       12
+      ],
+      "resourcesAfterPhaseCheck": [
+       9,
+       7,
+       12
+      ]
+     },
+     {
+      "turn": 4,
+      "resourcesAfterGrowth": [
+       10,
+       6,
+       12
+      ],
+      "resourcesAfterPhaseCheck": [
+       10,
+       6,
+       12
+      ]
+     },
+     {
+      "turn": 5,
+      "resourcesAfterGrowth": [
+       11,
+       9,
+       12
+      ],
+      "resourcesAfterPhaseCheck": [
+       11,
+       9,
+       12
+      ]
+     },
+     {
+      "turn": 6,
+      "resourcesAfterGrowth": [
+       12,
+       12,
+       12
+      ],
+      "resourcesAfterPhaseCheck": [
+       12,
+       9,
+       12
+      ]
+     },
+     {
+      "turn": 7,
+      "resourcesAfterGrowth": [
+       12,
+       12,
+       12
+      ],
+      "resourcesAfterPhaseCheck": [
+       12,
+       12,
+       12
+      ]
+     },
+     {
+      "turn": 8,
+      "resourcesAfterGrowth": [
+       12,
+       12,
+       11
+      ],
+      "resourcesAfterPhaseCheck": [
+       12,
+       9,
+       10
+      ]
+     }
+    ],
+    "phases": [
+     {
+      "phase": "BLOOM",
+      "event": "BLOOM_SURGE",
+      "survived": true,
+      "healthTotal": 90,
+      "components": [
+       20,
+       20,
+       10,
+       20,
+       20
+      ],
+      "living": 3,
+      "links": 1,
+      "species": 3,
+      "hit": [
+       0,
+       0,
+       0
+      ],
+      "mitigation": 1,
+      "resourcesAfter": [
+       9,
+       7,
+       12
+      ]
+     },
+     {
+      "phase": "WITHERING",
+      "event": "BLIGHT",
+      "survived": true,
+      "healthTotal": 79,
+      "components": [
+       20,
+       20,
+       20,
+       3,
+       16
+      ],
+      "living": 6,
+      "links": 6,
+      "species": 4,
+      "hit": [
+       0,
+       -3,
+       0
+      ],
+      "mitigation": 1,
+      "resourcesAfter": [
+       12,
+       9,
+       12
+      ]
+     },
+     {
+      "phase": "FROSTFALL",
+      "event": "FLOOD",
+      "survived": false,
+      "healthTotal": 87,
+      "components": [
+       20,
+       20,
+       20,
+       10,
+       17
+      ],
+      "living": 8,
+      "links": 9,
+      "species": 6,
+      "hit": [
+       0,
+       -3,
+       -1
+      ],
+      "mitigation": 1,
+      "resourcesAfter": [
+       12,
+       9,
+       10
+      ]
+     }
+    ],
+    "stateHash": "a2523ed33e59a416"
+   }
+  }
+ ]
+}

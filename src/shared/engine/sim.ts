@@ -17,11 +17,11 @@
 // Relations never depend on other relations' output, so no effect can cascade or repeat.
 import {
   COMPONENT_MAX, GRAZING_SLACK, PHASES, RESOURCE_CAP, RESOURCE_TARGET, STABILITY_CAP, STABILITY_REDUCTION,
-  EVENTS, TERRAINS, TOTAL_TURNS,
+  EVENTS, STABILITY_SPECIES, TERRAINS, TOTAL_TURNS,
 } from './config.ts';
 import { getCell, neighborsOf } from './hex.ts';
 import { CELL_IDS } from './hex.ts';
-import { RELATIONS, hasTag, isSpeciesId, matches, speciesOf } from './species.ts';
+import { RELATIONS, hasTag, isSpeciesId, matches, speciesOf, type Relation } from './species.ts';
 import {
   RESOURCE_KEYS,
   type Challenge, type EventType, type Move, type PhaseId, type Res, type ResourceKey, type SpeciesId, type StressKey,
@@ -166,7 +166,7 @@ function effectiveResilience(species: SpeciesId, terrain: keyof typeof TERRAINS)
   };
 }
 
-function primaryKey(p: Res): ResourceKey | null {
+export function primaryKey(p: Res): ResourceKey | null {
   let best: ResourceKey | null = null;
   let v = 0;
   for (const k of ['energy', 'nutrients', 'water'] as const) {
@@ -176,6 +176,15 @@ function primaryKey(p: Res): ResourceKey | null {
     }
   }
   return best;
+}
+
+/**
+ * Version 1 (legacy) only blocked same-species pairs when a relation had identical from/to, which
+ * let two adjacent Ancient Oaks feed each other. It is kept ONLY so stored v1 runs replay exactly as
+ * they were played. From version 2 a same-species pair is allowed only if the relation says so.
+ */
+export function sameSpeciesAllowed(version: number, rel: Relation): boolean {
+  return version < 2 ? rel.from !== rel.to : rel.sameSpecies;
 }
 
 export type TickAnalysis = {
@@ -212,7 +221,7 @@ export function analyzeTick(ch: Challenge, cells: Record<string, Placed>, turn: 
       if (!prov || !fedOf.get(n)) continue;
       for (const rel of RELATIONS) {
         if (!matches(prov.species, rel.from) || !matches(receiver, rel.to)) continue;
-        if (prov.species === receiver && rel.from === rel.to) continue;
+        if (prov.species === receiver && !sameSpeciesAllowed(ch.version, rel)) continue;
         const g = gains.get(id) ?? zero();
         addInto(g, rel.gain);
         gains.set(id, g);
@@ -246,7 +255,7 @@ export function analyzeTick(ch: Challenge, cells: Record<string, Placed>, turn: 
         production[pk] += tdef.preferredBonus;
         notes.push(`Thrives on ${tdef.name} (+${tdef.preferredBonus} ${RES_LABEL[pk]}).`);
       }
-      if (tdef.plantPenalty && hasTag(p.species, 'plant') && p.species !== 'silvergrass' && pk) {
+      if (tdef.plantPenalty && hasTag(p.species, 'plant') && p.species !== STABILITY_SPECIES && pk) {
         production[pk] = Math.max(0, production[pk] - tdef.plantPenalty);
         notes.push(`Grows poorly on ${tdef.name} (-${tdef.plantPenalty}).`);
       }
@@ -328,7 +337,7 @@ function resolvePhase(ch: Challenge, cells: Record<string, Placed>, res: Res, tu
   // stability from living Silvergrass
   const probe = analyzeTick(ch, cells, turn, event);
   markLiving(probe.cells, res);
-  const grass = probe.cells.filter((c) => c.species === 'silvergrass' && c.living).length;
+  const grass = probe.cells.filter((c) => c.species === STABILITY_SPECIES && c.living).length;
   const mitigation = Math.min(STABILITY_CAP, grass * STABILITY_REDUCTION);
   const hit = zero();
   for (const k of RESOURCE_KEYS) {

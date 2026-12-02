@@ -1,7 +1,14 @@
 // Central balance configuration. Tune numbers here; no other module hardcodes them.
 import type { EventDef, EventType, PhaseDef, Res, Resilience, StressKey, Terrain } from './types.ts';
 
-export const ENGINE_VERSION = 1;
+/**
+ * Rules version stamped on every new daily challenge. Bump it whenever rule BEHAVIOUR changes
+ * (and register it in rules.ts). Version 1: two adjacent Ancient Oaks fed each other (unintended).
+ * Version 2: same-species interactions only happen when a relation says so explicitly.
+ */
+export const ENGINE_VERSION = 2;
+/** Seed namespace of the challenge generator. Independent of ENGINE_VERSION so rule fixes do not reshuffle days. */
+export const GENERATOR_VERSION = 1;
 export const TOTAL_TURNS = 8;
 export const DRAFT_SIZE = 3;
 export const RESOURCE_CAP = 12;
@@ -11,6 +18,8 @@ export const RESOURCE_TARGET = 6;
 /** Max points per health component (5 components => 100). */
 export const COMPONENT_MAX = 20;
 /** Each living Silvergrass shrinks every event hit by this much (stacking, capped). */
+/** The species whose living copies soften event hits. */
+export const STABILITY_SPECIES = 'silvergrass';
 export const STABILITY_REDUCTION = 1;
 export const STABILITY_CAP = 2;
 /** Herbivore pressure above predator regulation + slack drains Energy. */

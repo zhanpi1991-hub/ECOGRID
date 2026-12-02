@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CELLS, CELL_IDS, cellId, getCell, isValidAxial, neighborsOf, RADIUS } from '../../shared/engine/hex.ts';
 import { SPECIES, SPECIES_IDS, RELATIONS, speciesOf, hasTag } from '../../shared/engine/species.ts';
-import { EVENTS, PHASES, RESOURCE_CAP, TERRAINS, TOTAL_TURNS, DRAFT_SIZE } from '../../shared/engine/config.ts';
+import { EVENTS, PHASES, RESOURCE_CAP, TERRAINS, TOTAL_TURNS, DRAFT_SIZE, ENGINE_VERSION } from '../../shared/engine/config.ts';
 import { generateChallenge, isDayId, isWinnable, objectiveDone } from '../../shared/engine/daily.ts';
 import {
   analyzeBoard, applyPlacement, compareRuns, newGame, rankScore, replay, resultOf, validatePlacement,
@@ -22,7 +22,7 @@ function fixture(over: Partial<Challenge> = {}): Challenge {
   terrain['0,-2'] = 'MAGICAL_SOIL';
   const all = SPECIES_IDS;
   return {
-    version: 1, dayId: '2026-01-01', terrain, start: { water: 8, nutrients: 8, energy: 8 },
+    version: ENGINE_VERSION, dayId: '2026-01-01', terrain, start: { water: 8, nutrients: 8, energy: 8 },
     events: ['BLOOM_SURGE', 'DROUGHT', 'FROST'],
     drafts: Array.from({ length: 8 }, (_, i) => [all[i % 12]!, all[(i + 4) % 12]!, all[(i + 8) % 12]!]) as SpeciesId[][],
     objectives: [], ...over,

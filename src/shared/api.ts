@@ -18,6 +18,8 @@ export type UserStats = { streak: number; best: number; played: number; wins: nu
 
 export type RunView = {
   dayId: string;
+  /** Rules version the day's challenge (and therefore every run of the day) was created under. */
+  engineVersion: number;
   signedIn: boolean;
   name: string | null;
   challenge: PublicChallenge;

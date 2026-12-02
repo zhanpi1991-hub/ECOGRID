@@ -7,8 +7,11 @@
 //  - Leaderboard writes are idempotent (same member, same score), so finalising can be repeated
 //    after a crash; getRun() re-finalises any finished run it reads.
 import { generateChallenge, isDayId, objectiveDone } from '../../shared/engine/daily.ts';
-import { TOTAL_TURNS } from '../../shared/engine/config.ts';
+import { ENGINE_VERSION, TOTAL_TURNS } from '../../shared/engine/config.ts';
 import { hashString } from '../../shared/engine/rng.ts';
+import {
+  ENGINE_REGISTRY, EngineVersionError, RulesInvalidError, engineSupport, rulesFingerprint, validateChallenge, validateRules,
+} from '../../shared/engine/rules.ts';
 import {
   applyPlacement, newGame, rankScore, replay, resultOf, validatePlacement, type State,
 } from '../../shared/engine/sim.ts';
@@ -18,7 +21,15 @@ import type { LeaderboardView, LeaderRow, PublicChallenge, RunView, UserStats } 
 import { GameError, type Store } from './store.ts';
 
 export type Identity = { uid: string; name: string } | null;
-export type Deps = { store: Store; now: () => number; prefix?: string };
+/** The rules this server build plays. Injectable so tests can simulate an engine update. */
+export type EngineInfo = {
+  version: number;
+  fingerprint: string;
+  registry: Readonly<Record<number, { fingerprint: string }>>;
+};
+export type Deps = { store: Store; now: () => number; prefix?: string; engine?: EngineInfo };
+
+const defaultEngine = (): EngineInfo => ({ version: ENGINE_VERSION, fingerprint: rulesFingerprint(), registry: ENGINE_REGISTRY });
 
 const DAY_MS = 86_400_000;
 export const dayIdFor = (ms: number): string => new Date(ms).toISOString().slice(0, 10);
@@ -44,35 +55,104 @@ export class EcoService {
   private now: () => number;
   private k: ReturnType<typeof keys>;
 
+  /** Injected in tests; otherwise derived lazily AFTER the rule tables have been validated. */
+  private engineDep: EngineInfo | undefined;
+  private rulesChecked = false;
+
   constructor(deps: Deps) {
     this.store = deps.store;
     this.now = deps.now;
     this.k = keys(deps.prefix ?? 'eg');
+    this.engineDep = deps.engine;
+  }
+
+  private eng(): EngineInfo {
+    if (!this.engineDep) {
+      try {
+        this.engineDep = defaultEngine();
+      } catch (e) {
+        if (e instanceof RulesInvalidError) throw new GameError('rules_invalid', 'The game rules failed validation, so play is paused.', 503);
+        throw e;
+      }
+    }
+    return this.engineDep;
   }
 
   // ---------- challenge ----------
+  private parseChallenge(raw: string): Challenge {
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      throw new GameError('challenge_invalid', 'Today’s challenge data is unreadable.', 503);
+    }
+    if (validateChallenge(parsed).length > 0) {
+      throw new GameError('challenge_invalid', 'Today’s challenge data is damaged.', 503);
+    }
+    return parsed as Challenge;
+  }
+
+  /**
+   * Returns the day's stored challenge (generating and storing it once if absent). The stored copy
+   * is authoritative and is NEVER regenerated or rewritten, whatever engine version is running.
+   */
   async getChallenge(dayId: string): Promise<Challenge> {
     if (!isDayId(dayId)) throw new GameError('bad_day', 'Invalid day.', 400);
+    if (!this.rulesChecked) {
+      const problems = validateRules();
+      if (problems.length > 0) {
+        console.error('rule tables invalid', problems.slice(0, 3).join('; '));
+        throw new GameError('rules_invalid', 'The game rules failed validation, so play is paused.', 503);
+      }
+      this.rulesChecked = true;
+    }
     const key = this.k.ch(dayId);
     const raw = await this.store.get(key);
-    if (raw) return JSON.parse(raw) as Challenge;
-    const flight = key;
+    if (raw) return this.parseChallenge(raw);
+    const eng = this.eng();
+    const flight = `${key}:v${eng.version}`;
     let job = inflight.get(flight);
     if (!job) {
       job = Promise.resolve().then(() => {
-        const hit = generated.get(dayId);
+        const memo = `${dayId}:v${eng.version}`;
+        const hit = generated.get(memo);
         if (hit) return hit;
-        const fresh = generateChallenge(dayId);
-        generated.set(dayId, fresh);
+        const fresh = generateChallenge(dayId, eng.version, { registry: eng.registry, fingerprint: eng.fingerprint });
+        generated.set(memo, fresh);
         return fresh;
       });
       inflight.set(flight, job);
-      void job.finally(() => inflight.delete(flight));
+      // the cleanup promise must not surface the job's rejection as an unhandled rejection
+      void job.finally(() => inflight.delete(flight)).catch(() => undefined);
     }
-    const ch = await job;
+    let ch: Challenge;
+    try {
+      ch = await job;
+    } catch (e) {
+      if (e instanceof EngineVersionError) throw new GameError(e.code, e.message, 503);
+      throw e;
+    }
     await this.store.set(key, JSON.stringify(ch), { nx: true });
     const stored = await this.store.get(key); // everyone must see the stored copy
-    return stored ? (JSON.parse(stored) as Challenge) : ch;
+    return stored ? this.parseChallenge(stored) : ch;
+  }
+
+  /** The challenge, but only if this build can replay it under compatible rules. */
+  private async playableChallenge(dayId: string): Promise<Challenge> {
+    const ch = await this.getChallenge(dayId);
+    const eng = this.eng();
+    const s = engineSupport(ch.version, eng.registry, eng.fingerprint);
+    if (!s.ok) throw new GameError(s.code, s.message, s.code === 'rules_invalid' ? 503 : 409);
+    return ch;
+  }
+
+  /** Replays stored moves; any failure becomes a controlled error instead of an unhandled 500. */
+  private safeReplay(ch: Challenge, moves: Move[]): State {
+    try {
+      return replay(ch, moves);
+    } catch {
+      throw new GameError('replay_failed', 'Your saved run could not be replayed under the current rules.', 409);
+    }
   }
 
   /** Only the draft rounds the player has reached are revealed. */
@@ -87,24 +167,40 @@ export class EcoService {
       const raw = h[`m${t}`];
       if (raw === undefined) {
         if (Object.keys(h).some((f) => /^m\d+$/.test(f) && Number(f.slice(1)) > t)) {
-          throw new GameError('corrupt_run', 'Saved run is inconsistent.', 500);
+          throw new GameError('corrupt_run', 'Your saved run is inconsistent and cannot be read.', 409);
         }
         break;
       }
-      const m = JSON.parse(raw) as Stored;
-      moves.push({ species: m.s as Move['species'], cell: m.c });
+      let m: Partial<Stored>;
+      try {
+        m = JSON.parse(raw);
+      } catch {
+        throw new GameError('corrupt_run', 'Your saved run is damaged and cannot be read.', 409);
+      }
+      if (!isSpeciesId(m.s) || typeof m.c !== 'string') {
+        throw new GameError('corrupt_run', 'Your saved run is damaged and cannot be read.', 409);
+      }
+      moves.push({ species: m.s, cell: m.c });
     }
     return moves;
+  }
+
+  /** A run records the rules version it started under; it may never be read under another one. */
+  private checkRunVersion(h: Record<string, string>, ch: Challenge): void {
+    if (h.v !== undefined && Number(h.v) !== ch.version) {
+      throw new GameError('engine_changed', 'This run was started under different game rules and cannot be replayed safely.', 409);
+    }
   }
 
   async getRun(id: Identity): Promise<RunView> {
     const nowMs = this.now();
     const dayId = dayIdFor(nowMs);
-    const ch = await this.getChallenge(dayId);
+    const ch = await this.playableChallenge(dayId);
     if (!id) return this.view(ch, null, [], nowMs, null);
     const h = await this.store.hGetAll(this.k.run(dayId, id.uid));
+    this.checkRunVersion(h, ch);
     const moves = this.parseMoves(h);
-    const state = replay(ch, moves);
+    const state = this.safeReplay(ch, moves);
     if (state.status !== 'playing') await this.finalise(ch, id, state);
     return this.view(ch, id, moves, nowMs, state);
   }
@@ -122,9 +218,11 @@ export class EcoService {
 
     const nowMs = this.now();
     const dayId = dayIdFor(nowMs);
-    const ch = await this.getChallenge(dayId);
+    const ch = await this.playableChallenge(dayId);
     const runKey = this.k.run(dayId, id.uid);
-    const moves = this.parseMoves(await this.store.hGetAll(runKey));
+    const runHash = await this.store.hGetAll(runKey);
+    this.checkRunVersion(runHash, ch);
+    const moves = this.parseMoves(runHash);
 
     if (turn <= moves.length) {
       const prev = moves[turn - 1] as Move;
@@ -133,10 +231,12 @@ export class EcoService {
     }
     if (turn !== moves.length + 1) throw new GameError('out_of_order', 'Turns must be played in order.', 409);
 
-    const state = replay(ch, moves);
+    const state = this.safeReplay(ch, moves);
     const v = validatePlacement(ch, state, move);
     if (!v.ok) throw new GameError(`invalid_${v.code}`, v.message, 422);
 
+    // Pin the rules version this run is played under (first writer wins; later reads must match).
+    await this.store.hSetNX(runKey, 'v', String(ch.version));
     const stored: Stored = { s: move.species, c: move.cell };
     const won = await this.store.hSetNX(runKey, `m${turn}`, JSON.stringify(stored));
     if (won === 0) {
@@ -223,6 +323,7 @@ export class EcoService {
     const reveal = done ? TOTAL_TURNS : id ? moves.length + 1 : 1;
     return {
       dayId: ch.dayId,
+      engineVersion: ch.version,
       signedIn: id !== null,
       name: id?.name ?? null,
       challenge: this.publicChallenge(ch, reveal),

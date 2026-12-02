@@ -30,7 +30,6 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
 
 export function SpeciesGuideCard({ id }: { id: SpeciesId }) {
   const g = describeSpecies(id);
-  const s = speciesOf(id);
   return (
     <div className="guide">
       <div className="guide-head">
@@ -48,8 +47,8 @@ export function SpeciesGuideCard({ id }: { id: SpeciesId }) {
         {g.supports.length > 0 && <><dt>Helps</dt><dd>{g.supports.map((t) => <div key={t}>{t}</div>)}</dd></>}
         {g.supportedBy.length > 0 && <><dt>Helped by</dt><dd>{g.supportedBy.map((t) => <div key={t}>{t}</div>)}</dd></>}
         {g.resilience.length > 0 && <><dt>Hardy against</dt><dd>{g.resilience.map((r) => `${r.key} ${'●'.repeat(r.level)}`).join('  ')}</dd></>}
+        {g.notes.length > 0 && <><dt>Rules</dt><dd>{g.notes.map((t) => <div key={t}>{t}</div>)}</dd></>}
       </dl>
-      <p className="muted">{s.balance.notes}</p>
     </div>
   );
 }

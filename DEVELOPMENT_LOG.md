@@ -42,3 +42,17 @@ Implemented · **Auto** = covered by automated tests that were run · **Local** 
 7. Leaderboard shows top 25 and the player's own row; usernames are stored in Redis hashes (no deletion trigger implemented).
 8. Not done: share-to-comment via Reddit API, push notifications, flair, archive of past days, accessibility audit beyond labels/contrast choices.
 9. The playtest watcher (`devvit playtest`) redeploys on every saved file; the installed version may have changed while this work was in progress.
+
+## Stage A — integrity and correctness fixes (uncommitted; baseline commit c202929)
+- **Engine versioning** (`shared/engine/rules.ts`): every challenge is stamped with its rules version and stored; runs pin it (`v` field). A build replays a stored day only if the version is in `ENGINE_REGISTRY` and the registry fingerprint still equals the fingerprint of the rule tables; otherwise the API returns a controlled 409 (`engine_unsupported` / `engine_changed`), never a 500, and never re-interprets old moves. `ENGINE_VERSION` is now 2; version 1 stays replayable through a code flag (`sameSpeciesAllowed`). Rule-table changes require a version bump (a test enforces it).
+- **Oak self-feeding fixed (v2).** Same-species interactions are allowed only when a relation sets `sameSpecies: true` (none do). Regression tests cover all 12 species, all 144 ordered pairs, and the legacy v1 behaviour.
+- **Explanations**: descriptions are flavour-only (a test forbids mechanical words); mechanical text is derived from the same config the engine uses (guide `notes`, relation text generated from `gain`).
+- **Controlled errors** for damaged challenge data, damaged/unreplayable runs, invalid rule tables (`validateRules`).
+- Generator seed is now `GENERATOR_VERSION` (unchanged value), so the rules fix does not reshuffle days.
+- Tests: 73 pass (43 previous + 30 new). Nothing verified inside Reddit.
+
+### Stage A final hardening (uncommitted)
+- **Canonical fingerprint** (`rules.ts`): 128-bit, built from fixed-order arrays; excludes presentation fields (display names, descriptions, colours, art, labels, relation ids, terrain counts); set-like data (tags, habitats, species/relations lists, hex cell order) sorted; phase order preserved; includes board adjacency and engine constants; validates tables first (`RulesInvalidError`). Pinned value `d10a9ad3a991dbb95f1ea9e79db8016a`, verified equal to the canonical form of the baseline commit's tables, so v1 and v2 stay registered. Stored challenges/runs carry only a version number, so no stored data is affected by the fingerprint format change.
+- **Registered-version enforcement**: `generateChallenge` and the service refuse unregistered or inconsistent versions (`EngineVersionError` -> controlled 503); no fallback; stored challenges are never regenerated. Fixed an unhandled-rejection path this exposed in the in-flight generation cache.
+- **Golden replay vectors** (11 fixed fixtures, baseline-engine oracle plus hand-derived cases, nine-mutation detection check): see `src/server/tests/golden/README.md` for guarantees and limits.
+- Known limits: algorithm changes need a manual version bump; golden vectors are finite; old gameplay is preserved only while old code branches are kept.

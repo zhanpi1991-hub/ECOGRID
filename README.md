@@ -57,3 +57,14 @@ a resource at 0 starves organisms that pay upkeep in it. At the end of each seas
 reach the season threshold with enough thriving organisms. Fail and the ecosystem collapses; your rank depends first on how far you got.
 
 See `DEVELOPMENT_LOG.md` for verification status and known risks.
+
+## Engine versioning and its limits
+Every daily challenge is stamped with the rules version it was created under; the stored day and every run of it keep
+that version. A build replays a stored day only if the version is listed in `ENGINE_REGISTRY` and the registered
+fingerprint equals the fingerprint of the loaded rule tables; otherwise the API answers with a controlled 409/503 and never
+re-interprets old moves. New challenges can only be created for a registered, consistent version.
+- **Configuration changes** are detected by the canonical gameplay fingerprint (`rulesFingerprint`): it ignores names, descriptions, colours
+  and the order of set-like data, and validates the tables before hashing.
+- **Algorithm changes are NOT detected automatically.** They require a deliberate `ENGINE_VERSION` bump with the old behaviour kept behind a version check.
+- **Golden replay vectors** (`src/server/tests/golden/`) catch known regression cases but cannot prove all historical behaviour is preserved.
+- **Preserving old gameplay indefinitely** requires keeping the old engine implementation available; today only one implementation exists, with a single v1 branch.

@@ -1,7 +1,8 @@
 // Deterministic daily challenge generation. A pure function of the UTC date string.
 import { beamSearch } from './bots.ts';
-import { DRAFT_SIZE, ENGINE_VERSION, PHASES, START_RESOURCES, TERRAIN_COUNTS, TOTAL_TURNS } from './config.ts';
+import { DRAFT_SIZE, ENGINE_VERSION, GENERATOR_VERSION, PHASES, START_RESOURCES, TERRAIN_COUNTS, TOTAL_TURNS } from './config.ts';
 import { CELL_IDS } from './hex.ts';
+import { ENGINE_REGISTRY, assertGeneratableVersion } from './rules.ts';
 import { seededRng, shuffle, type Rng } from './rng.ts';
 import { SPECIES, speciesOf } from './species.ts';
 import type { Challenge, DailyObjective, EventType, Res, SpeciesId, Terrain } from './types.ts';
@@ -98,14 +99,15 @@ export function objectiveDone(o: DailyObjective, ch: Challenge, s: State): boole
   }
 }
 
-function build(dayId: string, attempt: number): Challenge {
-  const rng = seededRng(`ecogrid:v${ENGINE_VERSION}:${dayId}:${attempt}`);
+function build(dayId: string, attempt: number, version: number): Challenge {
+  // The seed uses GENERATOR_VERSION, not the rules version, so a rules fix never reshuffles days.
+  const rng = seededRng(`ecogrid:v${GENERATOR_VERSION}:${dayId}:${attempt}`);
   const terrain = buildTerrain(rng);
   const vals = shuffle([5, 6, 7], rng);
   const start: Res = { water: vals[0]!, nutrients: vals[1]!, energy: vals[2]! };
   void START_RESOURCES;
   const events = PHASES.map((p) => p.eventPool[Math.floor(rng() * p.eventPool.length)]!) as [EventType, EventType, EventType];
-  return { version: ENGINE_VERSION, dayId, terrain, start, events, drafts: buildDrafts(rng), objectives: buildObjectives(rng) };
+  return { version, dayId, terrain, start, events, drafts: buildDrafts(rng), objectives: buildObjectives(rng) };
 }
 
 export const SOLVE_BEAM_WIDTH = 24;
@@ -119,10 +121,17 @@ export function isWinnable(ch: Challenge, width = SOLVE_BEAM_WIDTH): boolean {
  * The daily challenge for a UTC date. Deterministic; retries internal attempt numbers until the
  * challenge is provably winnable by search, so no day is ever unwinnable.
  */
-export function generateChallenge(dayId: string): Challenge {
+export function generateChallenge(
+  dayId: string,
+  version: number = ENGINE_VERSION,
+  support: { registry: Readonly<Record<number, { fingerprint: string }>>; fingerprint?: string } = { registry: ENGINE_REGISTRY },
+): Challenge {
   if (!isDayId(dayId)) throw new Error('invalid day id');
+  // Only an explicitly registered, still-consistent engine version may create challenges. There is
+  // no fallback to another version: an unknown version fails with an EngineVersionError.
+  assertGeneratableVersion(version, support.registry, support.fingerprint);
   for (let attempt = 0; attempt < 40; attempt++) {
-    const ch = build(dayId, attempt);
+    const ch = build(dayId, attempt, version);
     if (isWinnable(ch)) return ch;
   }
   throw new Error(`no winnable challenge found for ${dayId}`);
