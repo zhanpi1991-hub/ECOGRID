@@ -1,0 +1,59 @@
+# ECOGRID
+
+*Survive the seasons. Build a world worth saving.*
+
+A daily turn-based ecosystem strategy game for Reddit (Devvit Web). Every day all players get the **same** 19-hex world,
+the same starting resources, the same three announced seasonal events and the same eight draft rounds of three organisms.
+Pick one organism per turn, place it, connect it to its neighbours, and keep Water, Nutrients and Energy healthy through
+**Bloom → Withering → Frostfall**. The daily leaderboard ranks seasons survived, then ecosystem health, biodiversity and food-web links.
+
+> The Devvit app slug is still `aftersignal-game` (the previous project in this workspace). It was kept on purpose so the existing
+> upload and playtest installation keep working. The old AFTERSIGNAL source is archived in `archive/aftersignal-src/`.
+
+## Run it
+```powershell
+npm install
+npm run test:unit          # 43 tests (engine, balance guard-rails, server, security, concurrency)
+npm run test:types
+npm run lint
+npm run build
+npx devvit login           # once
+npm run dev                # devvit playtest on r/aftersignal_game_dev
+```
+Local UI preview without Reddit (in-memory store, NOT Redis): `npm run build`, then
+`node --experimental-strip-types --no-warnings=ExperimentalWarning scripts/mock-server.ts` and open `http://localhost:5199/?as=1`
+(`?as=2` for another player, `?as=anon` for a logged-out visitor).
+Balance simulation: `node --experimental-strip-types --no-warnings=ExperimentalWarning scripts/balance.ts 14 25`.
+
+In the playtest subreddit, a moderator can run **ECOGRID: run Redis self-test** from the subreddit menu; it exercises `hSetNX`, `hIncrBy`,
+sorted sets and the placement race against real Devvit Redis in an isolated key prefix and shows the result in a toast and the logs.
+
+## Architecture
+```
+src/shared/engine/   pure deterministic TypeScript, shared by server AND client (no duplicated simulation)
+  hex.ts        radius-2 axial board, 19 cells, adjacency
+  config.ts     ALL balance numbers: resources, caps, phases, thresholds, events, terrain rules
+  species.ts    the 12 species + the pairwise food-web relation table (data-driven)
+  daily.ts      date-seeded challenge generator; retries until a search proves the day winnable
+  sim.ts        placement validation, tick, events, health evaluation, ranking
+  explain.ts    guides and placement previews for the UI
+  bots.ts       random / greedy / beam-search players for balance and solvability
+src/server/core/ecogrid.ts   authoritative service: stores moves only, replays them through the engine
+src/server/core/store.ts     Store interface (Devvit Redis in prod, MemoryStore in tests)
+src/server/routes/           /api/run, /api/move, /api/leaderboard + menu, trigger, scheduler endpoints
+src/client/                  React UI: HexBoard, SVG species art, panels, game + splash entrypoints
+```
+- **Daily reset: 00:00 UTC.** The server clock is the only clock; the client never sends a date or seed.
+- **Authority:** the server stores only the ordered list of placements per player/day (`eg:run:<day>:<uid>`, fields `m1..m8` written with `hSetNX`).
+  State, results and ranks are always recomputed by replaying those moves, so scores cannot be forged. Future draft rounds are not sent to the browser.
+- **Leaderboard:** a sorted set `eg:lb:<day>` with a packed integer score that reproduces the documented ranking order exactly, plus a details hash.
+  Writes are idempotent and re-done every time a finished run is read, which repairs a crash between steps.
+- **Resolution order** of a turn is documented at the top of `sim.ts` and covered by tests.
+
+## Rules in one minute
+12 species, 5 roles, 5 terrains, 3 resources (integers, cap 12). Each placed organism ticks every turn: production − upkeep − event stress.
+Neighbours that help each other form gold **links** (+resources). Organisms missing a required neighbour are *unfed* and produce nothing;
+a resource at 0 starves organisms that pay upkeep in it. At the end of each season the announced event hits, then health (five parts of 20) must
+reach the season threshold with enough thriving organisms. Fail and the ecosystem collapses; your rank depends first on how far you got.
+
+See `DEVELOPMENT_LOG.md` for verification status and known risks.

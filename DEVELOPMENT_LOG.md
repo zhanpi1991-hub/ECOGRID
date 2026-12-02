@@ -1,0 +1,44 @@
+# ECOGRID — Development Log
+
+Branch: `ecogrid-development` (no commits made; nothing has been committed in this repository yet).
+Previous project (AFTERSIGNAL) archived untouched in `archive/aftersignal-src/` (including its log).
+
+## Migration plan (done)
+| Area | Decision |
+|---|---|
+| Devvit config, `name: aftersignal-game`, `dev.subreddit`, scheduler cron, menu, onAppInstall, `_direct_launch` | **Kept** (only menu labels changed) so the existing upload and playtest still apply |
+| `Store` interface, `MemoryStore`, `devvitStore` adapter, `GameError`, UTC day-id helpers, identity-from-context pattern, self-test menu action, scheduler pre-generation, mock server harness | **Reused / adapted** (store gained `zSet`, `zCard`, `zRank`) |
+| Puzzle generator, AFTERSIGNAL game service, API types, UI, tests | **Replaced** by the ECOGRID engine, service, UI, tests |
+
+## Status legend
+Implemented · **Auto** = covered by automated tests that were run · **Local** = exercised by hand in the browser pane against the in-memory mock server · **Reddit** = verified inside Reddit · **Unverified**
+
+| Feature | Status |
+|---|---|
+| 19-hex axial board, adjacency, terrain generation (5 terrains) | Implemented, **Auto** |
+| 12 species, data-driven relations, resolution order, no cascades/duplicates | Implemented, **Auto** |
+| Resource model (integers, caps, no negative spend, explains rejections) | Implemented, **Auto** (incl. randomized runs) |
+| Phases, 4 events + Spring Surge, mitigation, health model, collapse, ranking | Implemented, **Auto** |
+| Deterministic daily challenge, solvable proof (beam search) over 40 days | Implemented, **Auto** |
+| Server authority: replay validation, idempotent moves, concurrent submit handling, leaderboard, streaks, rollover | Implemented, **Auto** (on MemoryStore) |
+| Hex UI, cards, placement preview, phase report, results, leaderboard, help, guided first placement, share + textarea fallback | Implemented, **Local** (one mobile-size playthrough to a collapse result) |
+| Logged-out play (first placement only, login prompt) | Implemented, not exercised in browser |
+| Redis persistence, atomics, scheduler, identity, Reddit rendering, WebView clipboard, mobile Reddit layout | **Unverified** — needs playtest + self-test menu action |
+
+## Test results (run 2026-12-02 on this machine)
+- `npm run test:unit`: **43 pass / 0 fail** (engine 25, server 18). `tsc --build` clean. `eslint`: 0 errors, 2 warnings. `vite build`: succeeds.
+- Balance simulation (14 days × 25 runs per policy): random play wins 0.0%, a one-step-lookahead bot wins ~59%, a width-60 beam search wins ~93%
+  (every day is guaranteed winnable by the width-24 search used at generation). Bot average final health ~80. Bloom is deliberately forgiving.
+  No species is dead weight in the guard-rail test; Ember Fox is picked least by the greedy bot (~8% of offers) — see risks.
+
+## Known issues / risks
+1. Everything Redis/Reddit related is unverified in the real runtime (see table). MemoryStore executes each command atomically like Redis but is not Redis.
+2. Crash safety is *idempotent recovery*, not transactions: moves use `hSetNX`; leaderboard and streak writes are repeated on every read of a finished run.
+   Streak counters are read-modify-write; two simultaneous finalisations of one player compute identical values.
+3. Daily generation takes ~0.5–1 s per day (up to a few seconds worst case). The scheduler and install trigger pre-generate it; if the cron does not fire the first player pays this.
+4. Engine changes mid-day would change replay results of stored runs (`ENGINE_VERSION` is stored in each challenge but not yet used to pin the engine). Do not rebalance during a live day.
+5. A balance-only measure was used (heuristic bots, not human play). Greedy win rate may over/under-state human difficulty. Predators are the weakest picks.
+6. Mobile layout was checked only at 375×812 in the local harness, not inside Reddit's WebView. Species art is original SVG, functional but not final-quality.
+7. Leaderboard shows top 25 and the player's own row; usernames are stored in Redis hashes (no deletion trigger implemented).
+8. Not done: share-to-comment via Reddit API, push notifications, flair, archive of past days, accessibility audit beyond labels/contrast choices.
+9. The playtest watcher (`devvit playtest`) redeploys on every saved file; the installed version may have changed while this work was in progress.
