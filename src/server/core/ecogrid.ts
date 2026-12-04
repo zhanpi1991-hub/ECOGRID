@@ -292,7 +292,13 @@ export class EcoService {
     const row = (uid: string, rank: number): LeaderRow | null => {
       const raw = details[uid];
       if (!raw) return null;
-      const d = JSON.parse(raw) as Detail;
+      let d: Detail;
+      try {
+        d = JSON.parse(raw) as Detail;
+      } catch {
+        return null; // corrupt detail record: skip the row instead of failing the whole board
+      }
+      if (typeof d !== 'object' || d === null) return null;
       return { rank, name: d.name, phasesSurvived: d.phasesSurvived, finalHealth: d.finalHealth, biodiversity: d.biodiversity, links: d.links, mine: id?.uid === uid };
     };
     const rows = top.map((t, i) => row(t.member, i + 1)).filter((r): r is LeaderRow => r !== null);

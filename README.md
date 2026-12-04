@@ -2,6 +2,10 @@
 
 *Survive the seasons. Build a world worth saving.*
 
+**Status: ready for Reddit playtest, not yet verified inside Reddit's UI or published.** See `DEVELOPMENT_LOG.md` (Stage C) for exactly what was and was not verified.
+
+**Tech stack:** Devvit Web 0.15.4 · React 19 · Tailwind 4 · Vite 8 · Hono 4 on Node (Devvit serverless) · Devvit Redis · TypeScript 6. The gameplay engine is a single pure TypeScript module shared by client and server. Gameplay configuration: the shipped engine v2 rule set ("P11"); no experimental variants are included.
+
 A daily turn-based ecosystem strategy game for Reddit (Devvit Web). Every day all players get the **same** 19-hex world,
 the same starting resources, the same three announced seasonal events and the same eight draft rounds of three organisms.
 Pick one organism per turn, place it, connect it to its neighbours, and keep Water, Nutrients and Energy healthy through
@@ -13,7 +17,7 @@ Pick one organism per turn, place it, connect it to its neighbours, and keep Wat
 ## Run it
 ```powershell
 npm install
-npm run test:unit          # 43 tests (engine, balance guard-rails, server, security, concurrency)
+npm run test:unit          # 111 tests (engine, golden replay, versioning, server, security, concurrency, storage failure)
 npm run test:types
 npm run lint
 npm run build
@@ -68,3 +72,16 @@ re-interprets old moves. New challenges can only be created for a registered, co
 - **Algorithm changes are NOT detected automatically.** They require a deliberate `ENGINE_VERSION` bump with the old behaviour kept behind a version check.
 - **Golden replay vectors** (`src/server/tests/golden/`) catch known regression cases but cannot prove all historical behaviour is preserved.
 - **Preserving old gameplay indefinitely** requires keeping the old engine implementation available; today only one implementation exists, with a single v1 branch.
+
+## Deploying / playtesting
+- `npm run deploy` runs typecheck + lint then `devvit upload` (uploads a new app version; does not publish).
+- `npm run dev` starts `devvit playtest`, which installs the build on `r/aftersignal_game_dev` and prints a playtest URL; keep a single watcher running.
+- `npm run launch` runs `devvit publish` (public review/release). It is intentionally **not** part of the verified process.
+- The daily post is created by the `daily-post` scheduler (00:00 UTC) and by the moderator menu item "Create a new post". The post claim is released if post creation fails, so a retry can still post that day.
+
+## Known limitations
+- Redis/Reddit behaviour was verified only on `MemoryStore` unit tests and by uploading a playtest build; in-Reddit gameplay was not driven in this environment.
+- No Redis key expiry/cleanup of old days; usernames live in Redis hashes with no deletion trigger.
+- Streak counters are read-modify-write (no transactions); balance was tuned with bots, not human play.
+- Algorithm (not table) changes are not detected by the engine fingerprint; they require a manual `ENGINE_VERSION` bump.
+- Client has no automated UI tests.

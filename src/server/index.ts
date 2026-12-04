@@ -16,6 +16,12 @@ internal.route('/scheduler', scheduler);
 app.route('/api', api);
 app.route('/internal', internal);
 
+app.onError((error, c) => {
+  console.error('Unhandled server error:', error);
+  return c.json({ status: 'error', code: 'server', message: 'Something went wrong. Please try again.' }, 500);
+});
+app.notFound((c) => c.json({ status: 'error', code: 'not_found', message: 'Not found.' }, 404));
+
 serve({
   fetch: app.fetch,
   createServer,

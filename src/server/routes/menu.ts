@@ -28,6 +28,11 @@ menu.post('/post-create', async (c) => {
 });
 
 menu.post('/selftest', async (c) => {
-  const r = await runSelfTest();
-  return c.json<UiResponse>({ showToast: r.summary }, 200);
+  try {
+    const r = await runSelfTest();
+    return c.json<UiResponse>({ showToast: r.summary }, 200);
+  } catch (error) {
+    console.error('Self-test failed to run:', error);
+    return c.json<UiResponse>({ showToast: 'ECOGRID self-test could not run (see logs).' }, 200);
+  }
 });

@@ -13,5 +13,11 @@ export const createDailyPostOnce = async () => {
   const dayId = dayIdFor(Date.now());
   const claimed = await redis.hSetNX('eg:posted', dayId, '1');
   if (claimed !== 1) return null;
-  return createPost();
+  try {
+    return await createPost();
+  } catch (e) {
+    // Release the claim so a later retry can still post today.
+    await redis.hDel('eg:posted', [dayId]);
+    throw e;
+  }
 };
