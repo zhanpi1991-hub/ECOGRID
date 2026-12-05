@@ -2,7 +2,7 @@
 
 *Survive the seasons. Build a world worth saving.*
 
-**Status: ready for Reddit playtest, not yet verified inside Reddit's UI or published.** See `DEVELOPMENT_LOG.md` (Stage C) for exactly what was and was not verified.
+**Status:** manually playtested inside Reddit by the developer; source committed to GitHub ([zhanpi1991-hub/ECOGRID](https://github.com/zhanpi1991-hub/ECOGRID)); **Reddit publication and review have not been completed.** ECOGRID has not been published or approved by Reddit. See [Verification](#verification) for exactly what has and has not been checked.
 
 **Tech stack:** Devvit Web 0.15.4 · React 19 · Tailwind 4 · Vite 8 · Hono 4 on Node (Devvit serverless) · Devvit Redis · TypeScript 6. The gameplay engine is a single pure TypeScript module shared by client and server. Gameplay configuration: the shipped engine v2 rule set ("P11"); no experimental variants are included.
 
@@ -11,8 +11,10 @@ the same starting resources, the same three announced seasonal events and the sa
 Pick one organism per turn, place it, connect it to its neighbours, and keep Water, Nutrients and Energy healthy through
 **Bloom → Withering → Frostfall**. The daily leaderboard ranks seasons survived, then ecosystem health, biodiversity and food-web links.
 
-> The Devvit app slug is still `aftersignal-game` (the previous project in this workspace). It was kept on purpose so the existing
-> upload and playtest installation keep working. The old AFTERSIGNAL source is archived in `archive/aftersignal-src/`.
+> **Naming.** The product name is **ECOGRID**. The Devvit technical slug is `aftersignal-game`, and it remains unchanged on purpose: it
+> identifies the existing Devvit application (upload, playtest installation and playtest subreddit `r/aftersignal_game_dev`), so changing it would
+> create a different app. It is an internal identifier, not the user-facing product name. The earlier AFTERSIGNAL project that used this slug is
+> archived in `archive/aftersignal-src/`.
 
 ## Run it
 ```powershell
@@ -60,7 +62,31 @@ Neighbours that help each other form gold **links** (+resources). Organisms miss
 a resource at 0 starves organisms that pay upkeep in it. At the end of each season the announced event hits, then health (five parts of 20) must
 reach the season threshold with enough thriving organisms. Fail and the ecosystem collapses; your rank depends first on how far you got.
 
-See `DEVELOPMENT_LOG.md` for verification status and known risks.
+See `DEVELOPMENT_LOG.md` for development history and known risks.
+
+## Verification
+The categories below are kept separate on purpose.
+
+**Automated checks** (run locally; Stage C, 2026-12-04):
+- Unit tests: `npm run test:unit`, 111 tests, all passing. They run the engine and the server service against an in-memory store, not real Redis.
+- Type checking (`npm run test:types`): clean. Linting (`npm run lint`): 0 errors, 2 `react-refresh` warnings. Production build (`npm run build`): succeeds.
+
+**Manual Reddit playtest** (performed by the developer in Reddit, not automated tests). All 9 checks were completed:
+1. The game opens inside Reddit.
+2. The daily challenge loads.
+3. Species placement works.
+4. Seasonal phases can be completed.
+5. Results are calculated correctly.
+6. Game progress is saved.
+7. The leaderboard displays correctly.
+8. Reloading preserves player data.
+9. Mobile rendering works.
+
+**Not independently verified:** a passing manual playtest does not cover every infrastructure path. In particular, high-concurrency Redis behaviour
+(many players finishing at once against real Devvit Redis), the scheduler firing at 00:00 UTC on a live subreddit, and behaviour across a UTC day
+rollover with real traffic have not been checked independently. The moderator self-test menu item exists to exercise Redis atomics, but its results are not recorded here.
+
+**Publication status:** not published. The current source is committed to GitHub; Reddit publication/review (`devvit publish`) has not been done.
 
 ## Engine versioning and its limits
 Every daily challenge is stamped with the rules version it was created under; the stored day and every run of it keep
@@ -75,19 +101,20 @@ re-interprets old moves. New challenges can only be created for a registered, co
 
 ## Deploying / playtesting
 - `npm run deploy` runs typecheck + lint then `devvit upload` (uploads a new app version; does not publish).
-- `npm run dev` starts `devvit playtest`, which installs the build on `r/aftersignal_game_dev` and prints a playtest URL; keep a single watcher running.
-- `npm run launch` runs `devvit publish` (public review/release). It is intentionally **not** part of the verified process.
+- `npm run dev` starts `devvit playtest`, which installs the build on `r/aftersignal_game_dev` and prints a playtest URL; keep a single watcher running. Open the printed URL in Reddit to test.
+- `npm run launch` runs `devvit publish` (submits for Reddit review). It has **not** been run.
 - The daily post is created by the `daily-post` scheduler (00:00 UTC) and by the moderator menu item "Create a new post". The post claim is released if post creation fails, so a retry can still post that day.
 
 ## Known limitations
-- Redis/Reddit behaviour was verified only on `MemoryStore` unit tests and by uploading a playtest build; in-Reddit gameplay was not driven in this environment.
+- Automated tests use an in-memory store that mimics Redis command atomicity; they are not a substitute for real Redis. Real-Redis concurrency and scheduler behaviour were not independently verified (see Verification).
+- Not yet published or reviewed by Reddit.
 - No Redis key expiry/cleanup of old days; usernames live in Redis hashes with no deletion trigger.
 - Streak counters are read-modify-write (no transactions); balance was tuned with bots, not human play.
 - Algorithm (not table) changes are not detected by the engine fingerprint; they require a manual `ENGINE_VERSION` bump.
 - Client has no automated UI tests.
 
 ## Branding
-- **Display name:** ECOGRID. **Tagline:** "Survive the seasons. Build a world worth saving." (used in the splash screen and daily post title).
-- **Technical identifiers stay `aftersignal-game`** (`devvit.json` `name`, `package.json` name, playtest subreddit `r/aftersignal_game_dev`, Redis key prefix `eg:`). Changing them would create a different Devvit app; the display name and description are changed in the Developer Portal instead.
+- **Product name:** ECOGRID. **Tagline:** "Survive the seasons. Build a world worth saving." (used in the splash screen and daily post title).
+- **Technical identifiers stay `aftersignal-game`** (`devvit.json` `name`, `package.json` name, playtest subreddit `r/aftersignal_game_dev`) and the Redis key prefix stays `eg:`. The slug identifies the existing Devvit app and is intentionally not renamed; the user-facing display name and description are managed in the Developer Portal, not by `devvit.json` `name`.
 - **App icon:** `assets/icon.png` (1024x1024 PNG, under 500 KB), referenced by `marketingAssets.icon` in `devvit.json`.
-- **Developer Portal (manual, owner account):** open https://developers.reddit.com/apps/aftersignal-game, set the display name to "ECOGRID" and the description to the tagline plus a one-line summary, and upload the icon if offered there.
+- **Developer Portal (manual, owner account):** the display name and description are set in the Developer Portal page for the existing app (https://developers.reddit.com/apps/aftersignal-game); the CLI has no command for this. Whether they are already set is not recorded in this repository.
