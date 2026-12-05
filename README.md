@@ -85,3 +85,9 @@ re-interprets old moves. New challenges can only be created for a registered, co
 - Streak counters are read-modify-write (no transactions); balance was tuned with bots, not human play.
 - Algorithm (not table) changes are not detected by the engine fingerprint; they require a manual `ENGINE_VERSION` bump.
 - Client has no automated UI tests.
+
+## Branding
+- **Display name:** ECOGRID. **Tagline:** "Survive the seasons. Build a world worth saving." (used in the splash screen and daily post title).
+- **Technical identifiers stay `aftersignal-game`** (`devvit.json` `name`, `package.json` name, playtest subreddit `r/aftersignal_game_dev`, Redis key prefix `eg:`). Changing them would create a different Devvit app; the display name and description are changed in the Developer Portal instead.
+- **App icon:** `assets/icon.png` (1024x1024 PNG, under 500 KB), referenced by `marketingAssets.icon` in `devvit.json`.
+- **Developer Portal (manual, owner account):** open https://developers.reddit.com/apps/aftersignal-game, set the display name to "ECOGRID" and the description to the tagline plus a one-line summary, and upload the icon if offered there.
